@@ -26,7 +26,7 @@ export function QrCode({ text, label }: { text: string; label: string }) {
 }
 
 /**
- * "Call yourself from your phone": a QR code that opens AnyWay on the phone as a second person, already in a chat
+ * "Call yourself from your phone": a QR code that opens Equal Chat on the phone as a second person, already in a chat
  * with you. Then a call shows the live captions, signs and translation between the two screens. The same code adds
  * a friend standing next to you.
  */
@@ -146,7 +146,7 @@ export default function PairModal({ onClose, purpose = 'self' }: { onClose: () =
                   <button className="btn" onClick={() => setRound((n) => n + 1)}><RefreshCw size={16} aria-hidden="true" />Make a new code</button>
                 </div>
               ) : code ? (
-                <QrCode text={link} label="QR code that opens AnyWay on your phone. The same link is written below." />
+                <QrCode text={link} label="QR code that opens Equal Chat on your phone. The same link is written below." />
               ) : (
                 <p className="muted" role="status">Making your code…</p>
               )}

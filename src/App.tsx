@@ -40,10 +40,10 @@ function EmptyPane() {
   )
 }
 
-const TITLES: Record<string, string> = { '/home': 'Chats', '/calls': 'Calls', '/profile': 'Profile', '/go': 'Face to face', '/signs': 'Sign dictionary', '/signlab': 'Sign lab', '/review': 'Review AnyWay', '/try': 'Try AnyWay', '/login': 'Log in', '/signup': 'Create your account', '/admin': 'Dashboard' }
+const TITLES: Record<string, string> = { '/home': 'Chats', '/calls': 'Calls', '/profile': 'Profile', '/go': 'Face to face', '/signs': 'Sign dictionary', '/signlab': 'Sign lab', '/review': 'Review Equal Chat', '/try': 'Try Equal Chat', '/login': 'Log in', '/signup': 'Create your account', '/admin': 'Dashboard' }
 
 /**
- * Screen readers announce the page title, and every screen used to share one ("AnyWay Chat · talk your way"), so moving
+ * Screen readers announce the page title, and every screen used to share one ("Equal Chat · one room, everyone talks their way"), so moving
  * around was silent. Each screen gets its own title, and after moving, focus goes to that screen's heading.
  */
 function useScreenTitle(pathname: string) {
@@ -51,7 +51,7 @@ function useScreenTitle(pathname: string) {
   const id = pathname.split('/')[2] ?? ''
   const name = pathname.startsWith('/chat/') ? `Chat with ${contactById(id).name}` : pathname.startsWith('/group/') ? `${groups.find((g) => g.id === id)?.name ?? 'Group'}, group chat` : TITLES[pathname]
   useEffect(() => {
-    document.title = name ? `${name} · AnyWay Chat` : 'AnyWay Chat · talk your way'
+    document.title = name ? `${name} · Equal Chat` : 'Equal Chat · one room, everyone talks their way'
   }, [name, contacts])
   const first = useRef(true)
   useEffect(() => {
@@ -101,7 +101,7 @@ function ConnectionBar() {
   if (!visible) return null
   return (
     <div ref={bar} className={`conn-bar ${link}`} role="status">
-      {link === 'offline' ? 'No internet connection. Messages you send will go when you are back online.' : 'Connecting to AnyWay…'}
+      {link === 'offline' ? 'No internet connection. Messages you send will go when you are back online.' : 'Connecting to Equal Chat…'}
     </div>
   )
 }
@@ -118,7 +118,7 @@ export default function App() {
 
   const disp = useDisplay()
   useScreenTitle(pathname)
-  // How AnyWay talks: in the person's language, at their speed, with the natural voice only if they turned it on.
+  // How Equal Chat talks: in the person's language, at their speed, with the natural voice only if they turned it on.
   const lang = useLang()
   const vp = useBlindPrefs()
   useEffect(() => setSpeechLang(lang), [lang])

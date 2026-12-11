@@ -1,6 +1,6 @@
 # Governance
 
-How decisions are made in AnyWay Chat.
+How decisions are made in Equal Chat.
 
 ## Roles
 
@@ -10,7 +10,7 @@ How decisions are made in AnyWay Chat.
 | **Contributors** | Anyone who opens an issue or pull request | Improve the code, docs, signs, translations and design |
 | **Maintainers** | The project founder and people they invite | Review and merge pull requests, plan the roadmap, keep the project safe and welcoming |
 
-The project was started by the founder of AnyWay Chat, who is the lead maintainer today. Contributors who make regular, careful contributions can be invited to become maintainers.
+The project was started by the founder of Equal Chat, who is the lead maintainer today. Contributors who make regular, careful contributions can be invited to become maintainers.
 
 ## How decisions are made
 

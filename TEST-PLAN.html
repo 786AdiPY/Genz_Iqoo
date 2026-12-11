@@ -1,4 +1,4 @@
-<title>AnyWay Test Run</title>
+<title>Equal Chat Test Run</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;800&display=swap">
 <style>
@@ -51,8 +51,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 </style>
 
 <div class="wrap">
-  <div class="tag">AnyWay Chat · Completeness &amp; UX (50%)</div>
-  <h1>AnyWay Test Run</h1>
+  <div class="tag">Equal Chat · Completeness &amp; UX (50%)</div>
+  <h1>Equal Chat Test Run</h1>
   <p class="lede">Every flow a judge could try, start to end. Mark each one Pass, Fail or Skip and add a note when something feels off. At the end, copy the report and send it to Claude to fix.</p>
   <div class="setup">
     <b>Before you start</b>
@@ -86,7 +86,7 @@ const T = [
   ['Sign up in each mode', ['Sign up 5 accounts, one per mode', 'Pick the mode on the start screen'], 'Each lands on Home with the right look (blind and deaf-blind dark)'],
   ['Log out and back in', ['Me → Log out', 'Log in again'], 'Chats and contacts are still there'],
   ['Wrong password', ['Log in with a wrong password'], 'Clear error message, no crash'],
-  ['Install as app', ['Me → Install (or browser menu → Add to home screen)', 'Open from the home screen'], 'Opens full screen with the AnyWay icon'],
+  ['Install as app', ['Me → Install (or browser menu → Add to home screen)', 'Open from the home screen'], 'Opens full screen with the Equal Chat icon'],
  ]],
  ['Contacts & profile', 'Any account', [
   ['Find and add a person', ['Home → add person icon', 'Search a username, send request', 'Accept on the other phone'], 'Both see each other in Chats'],
@@ -166,7 +166,7 @@ const T = [
   ['First load on mobile data', ['Clear site data, open on 4G'], 'Usable within a few seconds; voice models load in the background'],
  ]],
 ];
-const KEY = 'anyway.testrun.v1';
+const KEY = 'equalchat.testrun.v1';
 let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch {} };
 const list = document.getElementById('list');
@@ -193,7 +193,7 @@ function sum() {
   const c = { p: 0, f: 0, s: 0 }; Object.values(st).forEach(v => v.s && c[v.s]++);
   np.textContent = c.p; nf.textContent = c.f; ns.textContent = c.s; nl.textContent = total - c.p - c.f - c.s;
   mp.style.width = c.p / total * 100 + '%'; mf.style.width = c.f / total * 100 + '%'; ms.style.width = c.s / total * 100 + '%';
-  const lines = [`AnyWay test run: ${c.p} pass, ${c.f} fail, ${c.s} skip, ${total - c.p - c.f - c.s} not done`];
+  const lines = [`Equal Chat test run: ${c.p} pass, ${c.f} fail, ${c.s} skip, ${total - c.p - c.f - c.s} not done`];
   T.forEach(([sec, , rows], si) => rows.forEach(([t], ri) => { const v = st[`${si}.${ri}`]; if (v && (v.s === 'f' || v.n)) lines.push(`${v.s === 'f' ? 'FAIL' : v.s === 'p' ? 'pass' : v.s === 's' ? 'skip' : 'note'} · ${sec} · ${t}${v.n ? ': ' + v.n : ''}`) }));
   rep.value = lines.join('\n');
 }

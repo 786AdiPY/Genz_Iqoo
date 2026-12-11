@@ -172,6 +172,7 @@ export function currentUser() {
 }
 
 /* ---------- Live call captions ---------- */
+// Wire name kept from before the Equal Chat rename so older and newer clients (web and Android) still understand each other.
 const CAPTION_TYPE = 'anyway:caption'
 /** One line said or typed during a call. `how`: spoken (speech to text), typed, tapped or signed. */
 export interface Caption { text: string; how: 'spoken' | 'typed' | 'tapped' | 'signed'; final: boolean; from?: string; lang?: string; /** Empty "hello" lines carry what this person needs: captions, and their language. */ want?: boolean }
@@ -232,7 +233,7 @@ if (typeof window !== 'undefined') {
 
 function setupHandlers() {
   NCEngine.addConnectionStatusHandler(
-    'anyway',
+    'equalchat',
     new ConnectionStatusHandler({
       onConnectionStatusChanged({ status }) {
         if (status === ConnectionStatus.CONNECTED) setLink('online')
@@ -242,7 +243,7 @@ function setupHandlers() {
     }),
   )
   NCEngine.addMessageHandler(
-    'anyway',
+    'equalchat',
     new MessageHandler({
       onMessageReceived({ messages }) {
         messages.forEach((m) => {
@@ -293,7 +294,7 @@ function setupHandlers() {
     }),
   )
   NCEngine.addChannelHandler(
-    'anyway',
+    'equalchat',
     new ChannelHandler({
       onTypingStatusChanged({ channelIdentifier, userTypingStatus }) {
         const k = keyFromIdentifier(channelIdentifier.channelType, channelIdentifier.channelId)
@@ -303,7 +304,7 @@ function setupHandlers() {
     }),
   )
   NCEngine.addUserHandler(
-    'anyway',
+    'equalchat',
     new UserHandler({
       onSubscriptionChanged(e) {
         const changes = (e?.events ?? []).map((x) => ({ userId: x.userId, online: (x.details ?? []).some((d) => d.eventValue === 1) }))
@@ -332,7 +333,7 @@ export async function connectAs(userId: string): Promise<boolean> {
     }
     if (connectedAs) await NCEngine.disconnect()
     try {
-      const session = sessionStorage.getItem('anyway.session') ?? localStorage.getItem('anyway.session') ?? ''
+      const session = sessionStorage.getItem('equalchat.session') ?? localStorage.getItem('equalchat.session') ?? ''
       const fresh = async () => ((await (await fetch('/api/nexconn-token', { headers: { Authorization: `Bearer ${session}` } })).json()) as { token?: string }).token
       // Use the token that came with the startup call (or the cached one); fetch a new one only if it's refused.
       let token = (await takeStartToken(userId)) ?? (await fresh())

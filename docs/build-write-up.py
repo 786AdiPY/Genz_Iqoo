@@ -1,4 +1,4 @@
-"""Print docs/write-up.html to docs/AnyWay-Chat-Write-up.pdf (A4, tagged for screen readers, with bookmarks).
+"""Print docs/write-up.html to docs/Equal Chat-Chat-Write-up.pdf (A4, tagged for screen readers, with bookmarks).
 
 Needs Google Chrome and PyMuPDF:  python3 docs/build-write-up.py
 """
@@ -12,7 +12,7 @@ import fitz  # PyMuPDF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'write-up.html')
-OUT = os.path.join(HERE, 'AnyWay-Chat-Write-up.pdf')
+OUT = os.path.join(HERE, 'Equal Chat-Chat-Write-up.pdf')
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 with tempfile.TemporaryDirectory() as profile:
@@ -34,7 +34,7 @@ toc = [[lvl, fix[key(t)], pg] for lvl, t, pg in doc.get_toc() if key(t) in fix]
 toc = [[1 if (i == 0 or lvl <= 2) else 2, t, pg] for i, (lvl, t, pg) in enumerate(toc)]
 doc.set_toc(toc)
 doc.set_metadata({**doc.metadata,
-                  'title': 'AnyWay Chat: write-up for the Nexconn Build Challenge 2026',
+                  'title': 'Equal Chat: write-up for the Nexconn Build Challenge 2026',
                   'subject': 'One chat where deaf, blind and non-speaking people, and older people losing their sight or hearing, talk with anyone, each in their own way.',
                   'keywords': 'Nexconn, accessibility, sign language, ISL, blind, deaf, AAC, older adults'})
 tmp = OUT + '.tmp'

@@ -1,5 +1,5 @@
 /**
- * Small helpers for the background threads that run AnyWay's on-device AI (voice, speech-to-text, photo descriptions).
+ * Small helpers for the background threads that run Equal Chat's on-device AI (voice, speech-to-text, photo descriptions).
  * Running those models on the page's own thread froze every tap and click while they worked.
  */
 

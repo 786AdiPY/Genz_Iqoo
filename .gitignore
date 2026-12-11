@@ -42,3 +42,14 @@ public/preview/
 video/
 research_notes/
 reports/
+
+# Android (native app in android/)
+/build/
+/android/build/
+/android/.gradle/
+/android/.kotlin/
+/android/local.properties
+*.apk
+*.keystore
+*.jks
+key.properties

@@ -8,7 +8,7 @@ export default function InstallButton({ compact = false }: { compact?: boolean }
   if (canInstall)
     return (
       <button className={compact ? 'notif-card' : 'btn block'} onClick={() => void install()}>
-        <Download size={16} aria-hidden="true" />Install AnyWay as an app
+        <Download size={16} aria-hidden="true" />Install Equal Chat as an app
       </button>
     )
   if (ios && !compact)

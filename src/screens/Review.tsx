@@ -19,11 +19,11 @@ const FIRST: Record<Mode, Way[]> = {
   speech: ['tap', 'type'],
   standard: ['type', 'speak'],
 }
-const PHRASES = ['I love AnyWay', 'Easy to use', 'It helps me talk to my family', 'It helps me talk to my friends', 'I can chat on my own now', 'Please add more signs', 'Please make it faster', 'Thank you']
+const PHRASES = ['I love Equal Chat', 'Easy to use', 'It helps me talk to my family', 'It helps me talk to my friends', 'I can chat on my own now', 'Please add more signs', 'Please make it faster', 'Thank you']
 
 type Mine = { rating: number; text: string; lang: string; showName: boolean } | null
 
-/** Review AnyWay in your own way: speak, sign, tap or type. One review per person. */
+/** Review Equal Chat in your own way: speak, sign, tap or type. One review per person. */
 export default function Review() {
   const { api } = useAuth()
   const { mode } = useProfile()
@@ -47,7 +47,7 @@ export default function Review() {
       setText(review.text)
       setShowName(review.showName)
     }).catch(() => {})
-    if (mode === 'blind') announce('Review AnyWay. Choose stars from 1 to 5, then tap Speak and say your review.')
+    if (mode === 'blind') announce('Review Equal Chat. Choose stars from 1 to 5, then tap Speak and say your review.')
   }, [api, mode])
 
   const add = (words: string, how: Way) => {
@@ -93,12 +93,12 @@ export default function Review() {
     <div className="screen">
       <header className="topbar">
         <button className="icon-btn back-btn" style={{ display: 'grid' }} aria-label="Back" onClick={() => nav(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-        <div className="topbar-title"><h1 className="topbar-name">Review AnyWay</h1><span>In your own way: speak, sign, tap or type</span></div>
+        <div className="topbar-title"><h1 className="topbar-name">Review Equal Chat</h1><span>In your own way: speak, sign, tap or type</span></div>
       </header>
       <div className="scroll">
         <form className="section review-form" onSubmit={(e) => { e.preventDefault(); void send() }}>
           <fieldset className="stars">
-            <legend>How would you rate AnyWay?</legend>
+            <legend>How would you rate Equal Chat?</legend>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" aria-pressed={rating >= n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => { setRating(n); if (mode === 'blind') announce(`${n} star${n > 1 ? 's' : ''}`, true) }}>
                 <Star size={34} fill={rating >= n ? 'currentColor' : 'none'} aria-hidden="true" />
@@ -125,7 +125,7 @@ export default function Review() {
           {way === 'sign' && (
             <div className="review-way">
               <p className="hint" style={{ textAlign: 'left', margin: 0 }}>Sign your review one word at a time, or pick signs below. Tap Send in the sign panel to add the words.</p>
-              <SignCamera context="How was AnyWay? Good, thank you, happy." onSend={(t) => add(t, 'sign')} />
+              <SignCamera context="How was Equal Chat? Good, thank you, happy." onSend={(t) => add(t, 'sign')} />
             </div>
           )}
 
@@ -137,7 +137,7 @@ export default function Review() {
 
 
           <label className="field-label">Your review
-            <textarea className="input" dir="auto" rows={5} value={text} onChange={(e) => setText(e.target.value)} maxLength={1500} required placeholder="What did AnyWay help you do? What should we make better?" />
+            <textarea className="input" dir="auto" rows={5} value={text} onChange={(e) => setText(e.target.value)} maxLength={1500} required placeholder="What did Equal Chat help you do? What should we make better?" />
             <span className="field-hint">You can fix the words here before sending. {text.length}/1500</span>
           </label>
 

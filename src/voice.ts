@@ -209,7 +209,7 @@ export function understand(spoken: string, people: Person[], inChat: boolean): I
   if (short && /^((go|take me) (back )?(to )?(the )?(home|chats|chat list|main)( screen| page)?|go back|go home)$/.test(t)) return { kind: 'nav', to: 'home' }
 
   // Account and status
-  if (short && /^(log ?out|sign out)( of anyway)?$/.test(t)) return { kind: 'logout' }
+  if (short && /^(log ?out|sign out)( of (anyway|equal ?chat))?$/.test(t)) return { kind: 'logout' }
   if (short && /^(who am i|what'?s my (name|username)|what is my (name|username))$/.test(t)) return { kind: 'whoami' }
   if (short && /^(who'?s online|who is online|is anyone online|anyone online)$/.test(t)) return { kind: 'online' }
   if (short && /^((do i have |are there |any )?(any )?(new|unread) (messages|texts)|what did i miss|anything new|check (my )?messages|unread)$/.test(t)) return { kind: 'unread' }

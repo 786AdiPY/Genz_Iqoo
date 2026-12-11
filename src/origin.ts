@@ -20,6 +20,6 @@ export function howLabel(o?: Origin): string | null {
   const h = howMade(o)
   if (!h || h === 'typed') return null
   if (h === 'signed') return `Signed in ISL${o?.gloss ? ` · ${o.gloss}` : ''}`
-  if (h === 'spoken') return 'Spoken, written out by AnyWay'
+  if (h === 'spoken') return 'Spoken, written out by Equal Chat'
   return 'Tapped on the phrase board, said aloud'
 }

@@ -17,7 +17,7 @@ function Brand() {
   return (
     <div className="brand">
       <span className="brand-mark"><MessageCircle size={18} aria-hidden="true" /></span>
-      AnyWay Chat
+      Equal Chat
     </div>
   )
 }
@@ -32,8 +32,8 @@ export function Login() {
   // Signed out because the login ended (logged out on another device, or removed): say why.
   const [expired] = useState(() => {
     try {
-      const e = sessionStorage.getItem('anyway.expired') === '1'
-      sessionStorage.removeItem('anyway.expired')
+      const e = sessionStorage.getItem('equalchat.expired') === '1'
+      sessionStorage.removeItem('equalchat.expired')
       return e
     } catch {
       return false
@@ -64,7 +64,7 @@ export function Login() {
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="btn primary block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
-      <p className="muted" style={{ textAlign: 'center' }}>New to AnyWay? <Link to="/signup" className="link">Create an account</Link></p>
+      <p className="muted" style={{ textAlign: 'center' }}>New to Equal Chat? <Link to="/signup" className="link">Create an account</Link></p>
       <Link to="/try" className="btn block try-link">Just looking? Try it now, no sign-up</Link>
       <InstallButton />
     </form>

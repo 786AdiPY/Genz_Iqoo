@@ -278,7 +278,7 @@ export function useNotifications(openKey: string | null) {
       const url = m.key.startsWith('group:') ? `/group/${m.key.slice(6)}` : `/chat/${m.key.slice(7)}`
       const here = !document.hidden && m.key === openKey
       // On-screen flash: the edge glows (deaf users see it even inside the chat), plus a banner for other chats.
-      if (!document.hidden && (!here || mode === 'deaf')) window.dispatchEvent(new CustomEvent('anyway:flash', { detail: { title: group ? `${sender} in ${group}` : sender, body, url: here ? null : url } }))
+      if (!document.hidden && (!here || mode === 'deaf')) window.dispatchEvent(new CustomEvent('equalchat:flash', { detail: { title: group ? `${sender} in ${group}` : sender, body, url: here ? null : url } }))
       // A message sound for everyone who can hear (blind users also hear it read aloud in the open chat).
       if (mode !== 'deaf' && !document.hidden && getBlindPrefs().sounds) chime()
       if (here) return

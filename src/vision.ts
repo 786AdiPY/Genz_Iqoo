@@ -18,7 +18,7 @@ function load(): Promise<boolean> {
   ready ??= vision({}).then(
     () => (loaded = true),
     (e) => {
-      console.warn('[anyway] vision model failed to load', e)
+      console.warn('[equal chat] vision model failed to load', e)
       ready = null
       return false
     },
@@ -48,7 +48,7 @@ export async function describePhoto(url: string): Promise<string | null> {
     cache.set(url, sentence)
     return sentence
   } catch (e) {
-    console.warn('[anyway] describing photo failed', e)
+    console.warn('[equal chat] describing photo failed', e)
     return null
   }
 }

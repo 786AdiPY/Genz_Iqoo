@@ -5,7 +5,7 @@ import webpush from 'web-push'
 import { dirname, resolve } from 'node:path'
 
 /**
- * Accounts, contacts and groups for AnyWay. Nexconn tokens are issued here, so the App Secret never reaches the browser.
+ * Accounts, contacts and groups for Equal Chat. Nexconn tokens are issued here, so the App Secret never reaches the browser.
  *
  * Storage: Upstash Redis on Vercel, a local JSON file on your computer.
  * - Every change runs under a short lock and re-reads the data first. Before, two requests at the same moment (a class
@@ -148,8 +148,10 @@ export function connectStore(env: Record<string, string | undefined>) {
   dataKey = env.DATA_KEY ? createHash('sha256').update(env.DATA_KEY).digest() : null
   translateKey = env.GOOGLE_TRANSLATE_API_KEY ?? ''
   // Tests keep their own database file.
-  DB_PATH = resolve(process.cwd(), env.ANYWAY_DB_PATH || 'data/db.json')
+  DB_PATH = resolve(process.cwd(), env.EQUALCHAT_DB_PATH || env.ANYWAY_DB_PATH || 'data/db.json')
 }
+// The storage keys below keep their original "anyway:" prefix on purpose: renaming them would orphan every saved
+// account in an existing database. The app itself is now called Equal Chat.
 const KEY = 'anyway:db'
 const LOCK = 'anyway:lock'
 const SEEN = 'anyway:seen'
@@ -214,7 +216,7 @@ async function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   for (let wait = 30; ; wait = Math.min(250, wait * 1.6)) {
     if ((await cmd('SET', LOCK, token, 'NX', 'PX', 5000)) === 'OK') break
     // Never write without the lock (that is what lost accounts). A crashed holder's lock expires within 5 s.
-    if (Date.now() > giveUp) throw new Stop(503, { error: 'AnyWay is busy right now. Please try again.' })
+    if (Date.now() > giveUp) throw new Stop(503, { error: 'Equal Chat is busy right now. Please try again.' })
     await new Promise((r) => setTimeout(r, wait * (0.6 + Math.random() * 0.8)))
   }
   try {
@@ -328,12 +330,14 @@ async function readRaw(req: IncomingMessage, limit: number): Promise<Buffer> {
 }
 const LAB_DIR = resolve(process.cwd(), 'data/signlab')
 
-/** Signed call to the Nexconn Platform Chat API (Singapore, with backup domain). */
+/** Signed call to the Nexconn Platform Chat API. Region comes from NEXCONN_API_BASE_URL (default Singapore, with a backup domain). */
 async function nexconnPost<T>(env: Record<string, string | undefined>, path: string, body: unknown): Promise<(T & { code: number }) | null> {
   const appKey = env.VITE_NEXCONN_APP_KEY
   const secret = env.NEXCONN_APP_SECRET
   if (!appKey || !secret) return null
-  for (const host of ['api.sg-light-api.com', 'api-b.sg-light-api.com']) {
+  const configured = env.NEXCONN_API_BASE_URL?.replace(/^https?:\/\//, '').replace(/\/+$/, '')
+  const hosts = configured ? [configured, configured.replace(/^api\./, 'api-b.')] : ['api.sg-light-api.com', 'api-b.sg-light-api.com']
+  for (const host of hosts) {
     try {
       const nonce = randomBytes(6).toString('hex')
       const timestamp = String(Date.now())
@@ -367,19 +371,19 @@ const DEMO: Record<string, { name: string; mode: Mode; hello: string; how: Origi
     mode: 'deaf',
     how: 'signed',
     gloss: 'HELLO · I · DEAF',
-    hello: "Hello! I'm Priya. I'm deaf and I sign. I signed this to my camera, and AnyWay turned my signs into this text. When you write to me, I see your words as sign language.",
+    hello: "Hello! I'm Priya. I'm deaf and I sign. I signed this to my camera, and Equal Chat turned my signs into this text. When you write to me, I see your words as sign language.",
   },
   demoarjun: {
     name: 'Arjun (demo)',
     mode: 'blind',
     how: 'spoken',
-    hello: "Hi, I'm Arjun. I'm blind, so I don't type. I said this out loud and AnyWay wrote it for you. Send me anything, and AnyWay reads it to me.",
+    hello: "Hi, I'm Arjun. I'm blind, so I don't type. I said this out loud and Equal Chat wrote it for you. Send me anything, and Equal Chat reads it to me.",
   },
   demomeera: {
     name: 'Meera (demo)',
     mode: 'speech',
     how: 'tapped',
-    hello: "Hi! 👋 I'm Meera. I can't speak. I tap pictures on my phrase board, and AnyWay says them out loud for me. Ask me something!",
+    hello: "Hi! 👋 I'm Meera. I can't speak. I tap pictures on my phrase board, and Equal Chat says them out loud for me. Ask me something!",
   },
 }
 const isDemo = (id: string) => id in DEMO
@@ -389,7 +393,7 @@ export function demoReply(id: string, said: string, kind: string): { text: strin
   const t = said.toLowerCase()
   const has = (re: RegExp) => re.test(t)
   if (id === 'demopriya') {
-    if (kind === 'voice') return { text: 'AnyWay wrote your voice message out for me, so I could read it. Thank you!', gloss: 'THANK YOU' }
+    if (kind === 'voice') return { text: 'Equal Chat wrote your voice message out for me, so I could read it. Thank you!', gloss: 'THANK YOU' }
     if (kind === 'image') return { text: 'Nice photo! 😊', gloss: 'NICE' }
     if (has(/how are (you|u)/)) return { text: "I'm good, thank you! How are you?", gloss: 'GOOD · THANK YOU · HOW ARE YOU' }
     if (has(/\b(hi|hello|hey|vanakkam|namaste)\b/)) return { text: 'Hello! Nice to meet you.', gloss: 'HELLO · NICE' }
@@ -401,12 +405,12 @@ export function demoReply(id: string, said: string, kind: string): { text: strin
   }
   if (id === 'demoarjun') {
     if (kind === 'voice') return { text: 'I listened to your voice message. Thanks!' }
-    if (kind === 'image') return { text: 'AnyWay described your photo to me out loud. Thanks for sharing!' }
-    if (has(/how are (you|u)/)) return { text: "I'm doing well, thanks! AnyWay read your message to me." }
-    if (has(/\b(hi|hello|hey|vanakkam|namaste)\b/)) return { text: 'Hello! AnyWay just read your message to me.' }
+    if (kind === 'image') return { text: 'Equal Chat described your photo to me out loud. Thanks for sharing!' }
+    if (has(/how are (you|u)/)) return { text: "I'm doing well, thanks! Equal Chat read your message to me." }
+    if (has(/\b(hi|hello|hey|vanakkam|namaste)\b/)) return { text: 'Hello! Equal Chat just read your message to me.' }
     if (has(/\b(where|when|time)\b/)) return { text: "Let's meet at the bus stand at 5." }
     if (has(/\b(thank|thanks)\b/)) return { text: "You're welcome!" }
-    return { text: 'Got it. AnyWay read that out to me. I answer by talking, and AnyWay types it for you.' }
+    return { text: 'Got it. Equal Chat read that out to me. I answer by talking, and Equal Chat types it for you.' }
   }
   if (kind === 'voice') return { text: 'Thank you 🙏' }
   if (has(/how are (you|u)/)) return { text: 'I am happy 😊' }
@@ -624,7 +628,7 @@ export function createApi(env: Record<string, string | undefined>) {
           return send(res, 401, { error: 'Wrong username or password.' })
         }
         loginFails.delete(keys[0])
-        if (u.suspended) return send(res, 403, { error: 'This account has been turned off. Contact the AnyWay team.' })
+        if (u.suspended) return send(res, 403, { error: 'This account has been turned off. Contact the Equal Chat team.' })
         const token = await mutate((d) => newSession(d, u.id))
         return send(res, 200, { session: token, user: pub(u) })
       }
@@ -1041,7 +1045,7 @@ export function createApi(env: Record<string, string | undefined>) {
         const rating = Math.round(Number(b.rating))
         const text = String(b.text ?? '').trim().slice(0, 1500)
         if (!(rating >= 1 && rating <= 5)) return send(res, 400, { error: 'Pick 1 to 5 stars.' })
-        if (!text) return send(res, 400, { error: 'Write a few words about AnyWay.' })
+        if (!text) return send(res, 400, { error: 'Write a few words about Equal Chat.' })
         const review = await mutate((d) => {
           d.reviews ??= []
           const old = d.reviews.find((r) => r.user === me.id)
@@ -1212,7 +1216,7 @@ export function createApi(env: Record<string, string | undefined>) {
       return send(res, 404, { error: 'Not found' })
     } catch (e) {
       if (e instanceof Stop) return send(res, e.status, e.body)
-      console.error('[anyway api]', e)
+      console.error('[equal chat api]', e)
       return send(res, 500, { error: 'Something went wrong. Try again.' })
     }
   }

@@ -6,7 +6,7 @@
 import { toSigns, type SignWord } from './signs'
 
 type Memory = { used: Record<string, number>; next: Record<string, Record<string, number>> }
-const KEY = 'anyway.signs.memory'
+const KEY = 'equalchat.signs.memory'
 
 function read(): Memory {
   try {

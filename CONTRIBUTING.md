@@ -1,6 +1,6 @@
-# Contributing to AnyWay Chat
+# Contributing to Equal Chat
 
-Thank you for helping. AnyWay Chat lets people who are deaf, blind or can't speak, and older people losing their sight or hearing, talk with anyone, each in their own way. Every contribution should make that easier for real people.
+Thank you for helping. Equal Chat lets people who are deaf, blind or can't speak, and older people losing their sight or hearing, talk with anyone, each in their own way. Every contribution should make that easier for real people.
 
 You don't need to write code to help:
 
@@ -25,7 +25,7 @@ Needs Node 20+ and a free Nexconn app (from the Nexconn Console).
 
 ```bash
 git clone https://github.com/Anywaychat/AnyWay-Chat.git
-cd AnyWay-Chat
+cd Equal Chat-Chat
 npm install
 cp .env.example .env.local   # add your own Nexconn App Key and App Secret
 npm run dev
@@ -33,7 +33,7 @@ npm run dev
 
 Open http://localhost:5173. Accounts are saved in `data/db.json` on your computer. Never commit `.env.local` or `data/`.
 
-If `npm install` warns that install scripts for `sharp` or `protobufjs` were not run, that's fine: the web app doesn't need them (`sharp` is only used by the AI library when it runs in Node, which AnyWay never does).
+If `npm install` warns that install scripts for `sharp` or `protobufjs` were not run, that's fine: the web app doesn't need them (`sharp` is only used by the AI library when it runs in Node, which Equal Chat never does).
 
 The fastest way to try every mode is http://localhost:5173/try, which makes a guest account with three demo friends.
 

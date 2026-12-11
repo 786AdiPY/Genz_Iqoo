@@ -1,6 +1,6 @@
 # Accessibility
 
-Accessibility is not a feature of AnyWay Chat; it is the reason it exists. Every change must keep the app usable for every way of talking.
+Accessibility is not a feature of Equal Chat; it is the reason it exists. Every change must keep the app usable for every way of talking.
 
 ## Principles
 

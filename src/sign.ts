@@ -415,7 +415,7 @@ export async function topWords(frames: Frame[], aspect: number, k = 10): Promise
  * words not taught never changed; wrong words used without asking: see MINE_SURE_LEAD. The probabilities say which signs an attempt resembles, even when the top one is
  * wrong, so the same person's same sign gives a similar pattern. */
 export type MineWords = Record<string, { id: string; v: number[] }[]>
-const MINE_KEY = 'anyway.mysigns.v1'
+const MINE_KEY = 'equalchat.mysigns.v1'
 const MINE_PER_WORD = 5
 const MINE_MODEL_UNSURE = 0.5
 const MINE_MIN_SIM = 0.7

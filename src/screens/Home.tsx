@@ -24,7 +24,7 @@ function timeLabel(t: number) {
   return diff < 7 ? d.toLocaleDateString([], { weekday: 'short' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short' })
 }
 
-/** Priya (deaf), Arjun (blind) and Meera (can't speak) answer by themselves, so anyone can try AnyWay alone. */
+/** Priya (deaf), Arjun (blind) and Meera (can't speak) answer by themselves, so anyone can try Equal Chat alone. */
 function DemoInvite({ big = false }: { big?: boolean }) {
   const { startDemo } = useAuth()
   const [busy, setBusy] = useState(false)
@@ -133,7 +133,7 @@ export default function Home() {
             <DemoInvite big />
             <p>Or add someone you know.</p>
             <button className="btn" onClick={() => setAdding(true)}><UserPlus size={16} aria-hidden="true" />Add a contact</button>
-            <p className="hint">Ask a friend for their AnyWay username. You are <strong>@{user?.id}</strong>.</p>
+            <p className="hint">Ask a friend for their Equal Chat username. You are <strong>@{user?.id}</strong>.</p>
           </div>
         )}
         {rows.map(({ c, ch, group, href }) => (

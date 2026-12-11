@@ -1,6 +1,6 @@
 # Code of Conduct
 
-AnyWay Chat is built with and for people with disabilities. We want everyone who takes part (users, testers, contributors and maintainers) to feel welcome and respected.
+Equal Chat is built with and for people with disabilities. We want everyone who takes part (users, testers, contributors and maintainers) to feel welcome and respected.
 
 ## Our pledge
 

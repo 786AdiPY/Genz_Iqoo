@@ -36,7 +36,7 @@ export default function TryCard({ big = false }: { big?: boolean }) {
         <div>
           <h2 id="try-title">{big ? 'Welcome! Here’s what to try' : 'Things to try'}</h2>
           <p className="sub">
-            You’re trying AnyWay as <strong>{AS[mode]}</strong> · {count} of {steps.length} done
+            You’re trying Equal Chat as <strong>{AS[mode]}</strong> · {count} of {steps.length} done
           </p>
         </div>
         <button className="icon-btn" aria-label="Close things to try" onClick={hide}><X size={18} aria-hidden="true" /></button>
