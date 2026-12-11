@@ -217,6 +217,8 @@ Everything described above this section works in the app today. Planned work is 
 
 Built for the Nexconn Build Challenge 2026, starting Nov 15, 2026. ISL sign videos and training data: the INCLUDE dataset by AI4Bharat (CC BY 4.0); the signer in the screenshots is from INCLUDE.
 
+**Based on AnyWay Chat.** Equal Chat started from the open-source AnyWay Chat project (built for the Nexconn Build Challenge 2026; GPL-3.0) and keeps its history and licence. New work for the iQOO Builders Cup (the Android apps, the Sarvam voice pipeline, Equal Room) is kept in separate commits.
+
 Made in India. Built for everyone.
 
 ## Licenses

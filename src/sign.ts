@@ -23,8 +23,10 @@ let ready: Promise<{ hands: HandLandmarker; pose: PoseLandmarker; model: Inferen
 export function loadSignReader() {
   ready ??= (async () => {
     const [{ FilesetResolver, HandLandmarker, PoseLandmarker }, ort] = await Promise.all([import('@mediapipe/tasks-vision'), import('onnxruntime-web')])
-    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4/dist/'
-    const fs = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm')
+    // The Android app carries these files inside it (scripts/copy-wasm.mjs), so signs can be read offline; the web build uses a CDN.
+    const local = import.meta.env.MODE === 'mobile'
+    ort.env.wasm.wasmPaths = local ? '/wasm/ort/' : 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4/dist/'
+    const fs = await FilesetResolver.forVisionTasks(local ? '/wasm/mediapipe' : 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm')
     const [hands, pose, model, labels, vocab] = await Promise.all([
       HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/models/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }),
       PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'GPU' }, runningMode: 'VIDEO' }),
