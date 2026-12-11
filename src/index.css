@@ -873,3 +873,32 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus { outline: none; }
 /* Profile: delete my account */
 .delete-account { margin-top: 12px; padding: 14px; border: 2px solid var(--red, #D7322A); border-radius: 14px; display: grid; gap: 10px; }
 .delete-account h2 { font-size: 18px; margin: 0; }
+
+/* Equal Story */
+.story-h { font-family: var(--display); font-size: 18px; margin: 0 0 8px; }
+.story-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.story-mode { text-align: left; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--raised); color: var(--ink); cursor: pointer; min-height: 72px; }
+.story-mode strong { display: block; font-size: 16px; }
+.story-mode span { font-size: 13px; color: var(--ink-2); }
+.story-mode:hover, .story-mode:focus-visible { border-color: var(--ink); }
+.story-players, .story-shelf { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.story-shelf li { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--raised); }
+.story-shelf p { margin: 4px 0; }
+.story-line, .story-parts { font-size: 18px; line-height: 1.6; margin: 0; }
+.story-starter { font-weight: 700; }
+.story-parts { padding-left: 20px; }
+.story-parts li { margin: 4px 0; }
+.story-by { color: var(--ink-2); font-size: 13px; }
+.story-flag { border: 0; background: none; color: var(--ink-3); cursor: pointer; padding: 6px; }
+.story-turn { margin: 8px 12px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--raised); font-weight: 700; font-size: 17px; }
+.story-turn.mine { border-color: var(--ink); background: var(--highlight); }
+.story-final { font-size: 22px; line-height: 1.6; font-family: var(--display); margin: 0 0 12px; }
+.story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.story-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.story-card { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.story-card span { font-size: 24px; }
+.story-card:hover, .story-card:focus-visible { border-color: var(--ink); }
+.story-large { font-size: 125%; }
+.story-large .story-line, .story-large .story-parts { font-size: 24px; }
+.story-big .btn, .story-big .pill, .story-big .story-card { min-height: 64px; font-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .story * { transition: none !important; animation: none !important; } }

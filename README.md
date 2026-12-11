@@ -86,6 +86,19 @@ It works the same for **older people losing their sight or hearing**, with nothi
 - **"Hey Chat" for blind users** on every screen: messages, calls, groups, contacts, settings, by voice.
 - **Face to face:** one phone between two people interprets both ways; the other person needs no app.
 
+## Equal Story
+
+*Different ways to communicate. One story created together.* A host opens a story room and friends join by QR code. Each person adds one part in their own way (type, voice, sign, picture cards or the phrase board), checks the words, and sends. Everyone sees the same story grow, then it is saved to a shared memory shelf.
+
+- 2 to 6 players, turns in joining order, skip any time, take back your last part, everyone can vote to finish
+- No timers, no scores, no flashing. Every control is a real button with a name; the story is a live region for screen readers
+- Each person picks how they receive the story: read aloud, large text, plain text for a braille display, bigger buttons, simple words
+- Parts are kept exactly as written with how they were made; a basic filter and a Report button keep it kind
+- Sign input uses the same one-word-at-a-time reader as chat. It never sends video
+- Not built yet: AI finale, story poster, reactions, switch scanning (the phone's own Switch Access works with the buttons)
+
+Server: `server/story.ts`. Data is kept in `data/db.json`, Redis, or local Postgres (`DATABASE_URL`).
+
 ## Features
 
 - **Chat** (direct and group): text, photos, files, voice notes, video messages, replies, edits, delete for everyone, reactions, read receipts, typing, online status, search, block and report.

@@ -25,6 +25,7 @@ export default function Try() {
   const [params] = useSearchParams()
   const pair = (params.get('pair') ?? '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16)
   const wanted = asMode(params.get('as'))
+  const storyCode = (params.get('story') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)
   const [busy, setBusy] = useState<Mode | 'join' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [from, setFrom] = useState<{ name: string; mode: Mode } | null>(null)
@@ -58,7 +59,7 @@ export default function Try() {
       setError(r.error)
       return
     }
-    nav(r.with ? `/chat/${r.with.id}` : '/home', { replace: true })
+    nav(storyCode ? `/story/${storyCode}` : r.with ? `/chat/${r.with.id}` : '/home', { replace: true })
   }
   const startRef = useRef(start)
   useEffect(() => {
@@ -72,6 +73,10 @@ export default function Try() {
       // (a guest asking for another way of talking switches to it).
       if (pair) return
       handled.current = true
+      if (storyCode) {
+        nav(`/story/${storyCode}`, { replace: true })
+        return
+      }
       if (wanted && user.guest && wanted !== user.mode) void setMode(wanted).finally(() => nav('/home', { replace: true }))
       else nav('/home', { replace: true })
       return

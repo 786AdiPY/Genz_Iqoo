@@ -1,4 +1,6 @@
 import { createSarvam, SarvamError } from './sarvam.ts'
+import * as story from './story.ts'
+import { connectPg, type PgStore } from './pgstore.ts'
 import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -98,6 +100,9 @@ interface Db {
   /** Login sessions: SHA-256 of the session token (older ones: the token itself) -> user id. */
   sessions: Record<string, string>
   groups?: Record<string, GroupRecord>
+  /** Equal Story rooms and saved stories. */
+  games?: Record<string, story.StoryRoom>
+  stories?: story.SavedStory[]
   /** Web Push subscriptions per user (one per device). */
   push?: Record<string, PushSubscription[]>
   /** Local file only: photos and last-seen times (on Redis they have their own keys). */
@@ -140,12 +145,16 @@ function unseal(stored: string): string {
 
 /* ---------- Storage ---------- */
 let redis: { url: string; token: string } | null = null
+/** Postgres, when DATABASE_URL is set (used instead of the local file; Redis wins if both are set). */
+let pgs: PgStore | null = null
 /** Google Cloud Translation API key (official). Without it, the free public endpoints are used. */
 let translateKey = ''
 export function connectStore(env: Record<string, string | undefined>) {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL
   const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN
   redis = url && token ? { url, token } : null
+  const pgUrl = env.DATABASE_URL || env.POSTGRES_URL
+  pgs = !redis && pgUrl ? connectPg(pgUrl) : null
   dataKey = env.DATA_KEY ? createHash('sha256').update(env.DATA_KEY).digest() : null
   translateKey = env.GOOGLE_TRANSLATE_API_KEY ?? ''
   // Tests keep their own database file.
@@ -171,12 +180,20 @@ async function load(): Promise<Db> {
     const raw = await cmd<string | null>('GET', KEY)
     return raw ? (JSON.parse(unseal(raw)) as Db) : empty()
   }
+  if (pgs) {
+    const raw = await pgs.get()
+    return raw ? (JSON.parse(unseal(raw)) as Db) : empty()
+  }
   if (!existsSync(DB_PATH)) return empty()
   return JSON.parse(unseal(readFileSync(DB_PATH, 'utf8'))) as Db
 }
 async function save(db: Db) {
   if (redis) {
     await cmd('SET', KEY, seal(JSON.stringify(db)))
+    return
+  }
+  if (pgs) {
+    await pgs.set(seal(JSON.stringify(db)))
     return
   }
   mkdirSync(dirname(DB_PATH), { recursive: true })
@@ -199,6 +216,14 @@ let localQueue: Promise<unknown> = Promise.resolve()
  * Throw a Stop inside `fn` to give up without saving.
  */
 async function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
+  if (pgs) {
+    return pgs.locked(async () => {
+      const db = await load()
+      const out = await fn(db)
+      await save(db)
+      return out
+    })
+  }
   if (!redis) {
     // One process on your computer: a queue is enough.
     const run = localQueue.then(async () => {
@@ -1101,6 +1126,57 @@ export function createApi(env: Record<string, string | undefined>) {
 
       if (path === '/contacts' && req.method === 'GET') {
         return send(res, 200, { contacts: me.contacts.map((id) => db.users[id]).filter(Boolean).map((u) => ({ ...pub(u), nickname: me.nicknames?.[u.id] })) })
+      }
+
+      // Equal Story: shared storytelling rooms.
+      const sr = path.match(/^\/story\/(shelf|rooms)(?:\/([A-Za-z0-9]{4,8}))?(?:\/([a-z-]+))?$/)
+      if (sr) {
+        try {
+          if (sr[1] === 'shelf' && req.method === 'GET') return send(res, 200, { stories: story.shelf(db, me.id) })
+          if (sr[1] === 'rooms' && !sr[2] && req.method === 'POST') {
+            if (!allowVoice(`story:${me.id}`)) return send(res, 429, { error: 'Slow down a little.' })
+            const b = await readBody(req)
+            const room = await mutate((d) => story.view(d, story.createRoom(d, me.id, b.mode), me.id))
+            return send(res, 200, { room })
+          }
+          if (sr[1] === 'rooms' && sr[2] && !sr[3] && req.method === 'GET') {
+            const r = story.getRoom(db, sr[2])
+            const v = story.view(db, r, me.id)
+            if (v.member && url.searchParams.get('since') === String(v.v)) return send(res, 200, { unchanged: true })
+            return send(res, 200, { room: v })
+          }
+          if (sr[1] === 'rooms' && sr[2] && sr[3] && req.method === 'POST') {
+            if (!allowVoice(`story:${me.id}`)) return send(res, 429, { error: 'Slow down a little.' })
+            const b = await readBody(req)
+            const code = sr[2]
+            const room = await mutate((d) => {
+              const r = story.getRoom(d, code)
+              switch (sr[3]) {
+                case 'join': story.join(d, code, me.id); break
+                case 'prefs': story.setPrefs(r, me.id, b.input, b.output); break
+                case 'start': story.start(r, me.id); break
+                case 'contribute': story.contribute(r, me.id, b.text, b.input); break
+                case 'skip': story.skip(r, me.id); break
+                case 'undo': story.undo(r, me.id); break
+                case 'leave': story.leave(r, me.id); break
+                case 'end': story.end(d, r, me.id); break
+                case 'vote-end': story.voteEnd(d, r, me.id); break
+                case 'report': {
+                  const c = r.contributions.find((x) => x.n === Number(b.n))
+                  if (!c || c.user === me.id) throw new story.StoryError(400, 'Nothing to report there.')
+                  ;(d.reports ??= []).push({ from: me.id, about: c.user, reason: `Story ${r.code} part ${c.n}: ${String(b.reason ?? 'inappropriate').slice(0, 200)}`, time: Date.now() })
+                  break
+                }
+                default: throw new story.StoryError(404, 'Not found')
+              }
+              return story.view(d, r, me.id)
+            })
+            return send(res, 200, { room })
+          }
+        } catch (e) {
+          if (e instanceof story.StoryError) return send(res, e.status, { error: e.message })
+          throw e
+        }
       }
 
       // Equal Room voice (Sarvam). On failure the reply says fallback: 'device'.

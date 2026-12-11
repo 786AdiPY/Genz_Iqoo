@@ -116,6 +116,13 @@ export default function Home() {
             </span>
           </Link>
         )}
+        <Link to="/story" className="go-card">
+          <span className="go-ico"><BookOpen size={18} aria-hidden="true" /></span>
+          <span>
+            <strong>Equal Story</strong>
+            <span className="sub">One story, created together in your own ways</span>
+          </span>
+        </Link>
         {(
         <Link to="/go" className="go-card">
           <span className="go-ico"><Footprints size={18} aria-hidden="true" /></span>

@@ -12,6 +12,7 @@ import Profile from './screens/Profile'
 import SignDictionary from './screens/SignDictionary'
 import SignLab from './screens/SignLab'
 import Review from './screens/Review'
+import Story from './screens/Story'
 import Landing from './screens/Landing'
 import Try from './screens/Try'
 import TryCard from './components/TryCard'
@@ -40,7 +41,7 @@ function EmptyPane() {
   )
 }
 
-const TITLES: Record<string, string> = { '/home': 'Chats', '/calls': 'Calls', '/profile': 'Profile', '/go': 'Face to face', '/signs': 'Sign dictionary', '/signlab': 'Sign lab', '/review': 'Review Equal Chat', '/try': 'Try Equal Chat', '/login': 'Log in', '/signup': 'Create your account', '/admin': 'Dashboard' }
+const TITLES: Record<string, string> = { '/home': 'Chats', '/calls': 'Calls', '/profile': 'Profile', '/go': 'Face to face', '/signs': 'Sign dictionary', '/signlab': 'Sign lab', '/story': 'Equal Story', '/review': 'Review Equal Chat', '/try': 'Try Equal Chat', '/login': 'Log in', '/signup': 'Create your account', '/admin': 'Dashboard' }
 
 /**
  * Screen readers announce the page title, and every screen used to share one ("Equal Chat · one room, everyone talks their way"), so moving
@@ -131,6 +132,8 @@ export default function App() {
   if (!ready) return null
 
   const onboarding = ['/start', '/login', '/signup', '/try'].includes(pathname)
+  const storyJoin = pathname.match(/^\/story\/([A-Za-z0-9]{4,8})$/)
+  if (!user && storyJoin) return <Navigate to={`/try?story=${storyJoin[1]}`} replace />
   if (!user && !onboarding) return <Navigate to="/login" replace />
   // (/try handles a signed-in person itself: a pairing code still has to be joined.)
   if (user && onboarding && pathname !== '/try') return <Navigate to="/home" replace />
@@ -168,6 +171,8 @@ export default function App() {
           <Route path="/signs" element={<SignDictionary />} />
           <Route path="/signlab" element={<SignLab />} />
           <Route path="/review" element={<Review />} />
+          <Route path="/story" element={<Story />} />
+          <Route path="/story/:code" element={<Story />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
