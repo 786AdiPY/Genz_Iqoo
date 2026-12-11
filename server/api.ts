@@ -1,3 +1,4 @@
+import { createSarvam, SarvamError } from './sarvam.ts'
 import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -330,6 +331,25 @@ async function readRaw(req: IncomingMessage, limit: number): Promise<Buffer> {
 }
 const LAB_DIR = resolve(process.cwd(), 'data/signlab')
 
+/** Origins of the installed Android app (Capacitor serves it from localhost). Browsers on the web use the same origin. */
+const APP_ORIGINS = new Set(['https://localhost', 'http://localhost', 'capacitor://localhost'])
+
+/** A little protection for the paid voice service: at most 30 calls a minute per person. */
+const voiceHits = new Map<string, number[]>()
+function allowVoice(id: string) {
+  const now = Date.now()
+  const hits = (voiceHits.get(id) ?? []).filter((t) => now - t < 60_000)
+  if (hits.length >= 30) return false
+  hits.push(now)
+  voiceHits.set(id, hits)
+  return true
+}
+function voiceFail(res: ServerResponse, e: unknown) {
+  if (e instanceof Stop) throw e
+  if (e instanceof SarvamError) return send(res, e.status, { error: e.message, kind: e.kind, fallback: e.kind === 'bad-language' ? undefined : 'device' })
+  return send(res, 502, { error: 'Voice service failed.', fallback: 'device' })
+}
+
 /** Signed call to the Nexconn Platform Chat API. Region comes from NEXCONN_API_BASE_URL (default Singapore, with a backup domain). */
 async function nexconnPost<T>(env: Record<string, string | undefined>, path: string, body: unknown): Promise<(T & { code: number }) | null> {
   const appKey = env.VITE_NEXCONN_APP_KEY
@@ -568,9 +588,23 @@ export function createApi(env: Record<string, string | undefined>) {
     })
   }
 
+  const sarvam = createSarvam(env)
+
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const url = new URL(req.url ?? '', 'http://localhost')
     if (!url.pathname.startsWith('/api/')) return next()
+    // The Android app runs from https://localhost (Capacitor) and calls this server across origins.
+    const origin = String(req.headers.origin ?? '')
+    if (APP_ORIGINS.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin)
+      res.setHeader('Vary', 'Origin')
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS')
+      if (req.method === 'OPTIONS') {
+        res.statusCode = 204
+        return res.end()
+      }
+    }
     const path = url.pathname.slice(4)
     try {
       const db = await load()
@@ -1068,6 +1102,60 @@ export function createApi(env: Record<string, string | undefined>) {
 
       if (path === '/contacts' && req.method === 'GET') {
         return send(res, 200, { contacts: me.contacts.map((id) => db.users[id]).filter(Boolean).map((u) => ({ ...pub(u), nickname: me.nicknames?.[u.id] })) })
+      }
+
+      // Equal Room voice pipeline (Sarvam). The key stays here. When Sarvam can't help (no key, no credits, offline) the
+      // reply says `fallback: 'device'` and the app uses the phone's own voice and the normal translator instead.
+      if (path === '/voice/status' && req.method === 'GET') return send(res, 200, { sarvam: sarvam.configured })
+      if (path === '/voice/stt' && req.method === 'POST') {
+        if (!allowVoice(me.id)) return send(res, 429, { error: 'Slow down a little.' })
+        try {
+          const audio = await readRaw(req, 1_500_000)
+          return send(res, 200, await sarvam.transcribe(audio, String(req.headers['content-type'] ?? ''), url.searchParams.get('lang') ?? undefined))
+        } catch (e) {
+          return voiceFail(res, e)
+        }
+      }
+      if (path === '/voice/speak' && req.method === 'POST') {
+        if (!allowVoice(me.id)) return send(res, 429, { error: 'Slow down a little.' })
+        const b = await readBody(req)
+        try {
+          return send(res, 200, await sarvam.speak(String(b.text ?? '').slice(0, 1000), String(b.lang ?? 'en')))
+        } catch (e) {
+          return voiceFail(res, e)
+        }
+      }
+      // One message in, one version per person out: each target gets the text in their language (and audio if asked).
+      if (path === '/voice/relay' && req.method === 'POST') {
+        if (!allowVoice(me.id)) return send(res, 429, { error: 'Slow down a little.' })
+        const b = await readBody(req)
+        const text = String(b.text ?? '').slice(0, 1000)
+        const from = String(b.from ?? 'en').split('-')[0]
+        const targets = (Array.isArray(b.targets) ? b.targets : []).slice(0, 12) as { id?: unknown; lang?: unknown; audio?: unknown }[]
+        if (!text.trim() || !targets.length) return send(res, 400, { error: 'Send some text and who it is for.' })
+        const cache = new Map<string, string>()
+        const out = []
+        for (const t of targets) {
+          const lang = String(t.lang ?? 'en').split('-')[0]
+          let say = cache.get(lang)
+          let via: 'sarvam' | 'fallback' | 'same' = lang === from ? 'same' : 'sarvam'
+          if (say === undefined) {
+            if (lang === from) say = text
+            else {
+              try {
+                say = await sarvam.translate(text, from, lang)
+              } catch {
+                say = (await translate(text, from, lang).catch(() => '')) || text
+                via = 'fallback'
+              }
+            }
+            cache.set(lang, say)
+          }
+          let audio: { audio: string; mime: string } | undefined
+          if (t.audio) audio = await sarvam.speak(say, lang).catch(() => undefined)
+          out.push({ id: String(t.id ?? ''), lang, text: say, via, ...(audio ? { audio: audio.audio, mime: audio.mime } : t.audio ? { audioFallback: 'device' } : {}) })
+        }
+        return send(res, 200, { original: text, from, results: out })
       }
 
       if (path === '/translate' && req.method === 'POST') {
