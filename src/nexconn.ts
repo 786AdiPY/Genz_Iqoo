@@ -172,7 +172,7 @@ export function currentUser() {
 }
 
 /* ---------- Live call captions ---------- */
-// Wire name kept from before the Equal Chat rename so older and newer clients (web and Android) still understand each other.
+// Old wire name kept for compatibility.
 const CAPTION_TYPE = 'anyway:caption'
 /** One line said or typed during a call. `how`: spoken (speech to text), typed, tapped or signed. */
 export interface Caption { text: string; how: 'spoken' | 'typed' | 'tapped' | 'signed'; final: boolean; from?: string; lang?: string; /** Empty "hello" lines carry what this person needs: captions, and their language. */ want?: boolean }

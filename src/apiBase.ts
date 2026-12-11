@@ -1,8 +1,4 @@
-/**
- * In the Android app the web files live on the phone, so "/api/..." would point at the phone itself.
- * When VITE_API_BASE is set (the app build), every /api call is sent to that server instead.
- * On the web it is empty and nothing changes.
- */
+// In the Android app, send /api calls to VITE_API_BASE (empty on the web).
 const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '')
 
 if (BASE) {
@@ -17,5 +13,4 @@ if (BASE) {
   }
 }
 
-/** The address pictures, models and API calls should use for server files (empty on the web). */
 export const apiBase = BASE

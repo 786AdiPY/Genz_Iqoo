@@ -18,28 +18,25 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-        // MediaPipe Tasks ships no x86 libraries, so real arm64 phones (and arm64 emulators) only.
+        // MediaPipe has no x86 libs
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key for now so `assembleRelease` installs. Add a real keystore
-            // (key.properties, git-ignored) before publishing.
+            // debug key for now; add a real keystore before publishing
             signingConfig = signingConfigs.getByName("debug")
         }
     }
 
     buildFeatures { compose = true }
 
-    // The ONNX model is large and already compressed; don't let aapt try to compress it again.
     androidResources { noCompress += listOf("onnx", "task") }
 
     packaging { jniLibs.pickFirsts += "**/libc++_shared.so" }
 
-    // Single source of truth for the AI files: the web app's public/models. They are copied into the
-    // APK's assets at build time instead of being committed twice.
+    // models come from ../public/models at build time
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/assets").get().asFile)
 }
 
@@ -71,16 +68,16 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 
-    // CameraX: live camera frames
+    // CameraX
     val camerax = "1.4.2"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
 
-    // ONNX Runtime Mobile: runs isl_signs.onnx
+    // ONNX Runtime Mobile
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 
-    // MediaPipe hand + pose landmarks (the same trackers the web app uses)
+    // MediaPipe landmarks
     implementation("com.google.mediapipe:tasks-vision:0.10.21")
 }

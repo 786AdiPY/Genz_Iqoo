@@ -151,8 +151,7 @@ export function connectStore(env: Record<string, string | undefined>) {
   // Tests keep their own database file.
   DB_PATH = resolve(process.cwd(), env.EQUALCHAT_DB_PATH || env.ANYWAY_DB_PATH || 'data/db.json')
 }
-// The storage keys below keep their original "anyway:" prefix on purpose: renaming them would orphan every saved
-// account in an existing database. The app itself is now called Equal Chat.
+// Keys keep the old "anyway:" prefix so saved data stays readable.
 const KEY = 'anyway:db'
 const LOCK = 'anyway:lock'
 const SEEN = 'anyway:seen'
@@ -331,10 +330,10 @@ async function readRaw(req: IncomingMessage, limit: number): Promise<Buffer> {
 }
 const LAB_DIR = resolve(process.cwd(), 'data/signlab')
 
-/** Origins of the installed Android app (Capacitor serves it from localhost). Browsers on the web use the same origin. */
+/** Capacitor app origins. */
 const APP_ORIGINS = new Set(['https://localhost', 'http://localhost', 'capacitor://localhost'])
 
-/** A little protection for the paid voice service: at most 30 calls a minute per person. */
+/** At most 30 voice calls a minute per person. */
 const voiceHits = new Map<string, number[]>()
 function allowVoice(id: string) {
   const now = Date.now()
@@ -350,7 +349,7 @@ function voiceFail(res: ServerResponse, e: unknown) {
   return send(res, 502, { error: 'Voice service failed.', fallback: 'device' })
 }
 
-/** Signed call to the Nexconn Platform Chat API. Region comes from NEXCONN_API_BASE_URL (default Singapore, with a backup domain). */
+/** Signed Nexconn API call. Region: NEXCONN_API_BASE_URL (default Singapore). */
 async function nexconnPost<T>(env: Record<string, string | undefined>, path: string, body: unknown): Promise<(T & { code: number }) | null> {
   const appKey = env.VITE_NEXCONN_APP_KEY
   const secret = env.NEXCONN_APP_SECRET
@@ -593,7 +592,7 @@ export function createApi(env: Record<string, string | undefined>) {
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const url = new URL(req.url ?? '', 'http://localhost')
     if (!url.pathname.startsWith('/api/')) return next()
-    // The Android app runs from https://localhost (Capacitor) and calls this server across origins.
+    // CORS for the Android app
     const origin = String(req.headers.origin ?? '')
     if (APP_ORIGINS.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin)
@@ -1104,8 +1103,7 @@ export function createApi(env: Record<string, string | undefined>) {
         return send(res, 200, { contacts: me.contacts.map((id) => db.users[id]).filter(Boolean).map((u) => ({ ...pub(u), nickname: me.nicknames?.[u.id] })) })
       }
 
-      // Equal Room voice pipeline (Sarvam). The key stays here. When Sarvam can't help (no key, no credits, offline) the
-      // reply says `fallback: 'device'` and the app uses the phone's own voice and the normal translator instead.
+      // Equal Room voice (Sarvam). On failure the reply says fallback: 'device'.
       if (path === '/voice/status' && req.method === 'GET') return send(res, 200, { sarvam: sarvam.configured })
       if (path === '/voice/stt' && req.method === 'POST') {
         if (!allowVoice(me.id)) return send(res, 429, { error: 'Slow down a little.' })
@@ -1125,7 +1123,7 @@ export function createApi(env: Record<string, string | undefined>) {
           return voiceFail(res, e)
         }
       }
-      // One message in, one version per person out: each target gets the text in their language (and audio if asked).
+      // One message in, one version per person out.
       if (path === '/voice/relay' && req.method === 'POST') {
         if (!allowVoice(me.id)) return send(res, 429, { error: 'Slow down a little.' })
         const b = await readBody(req)

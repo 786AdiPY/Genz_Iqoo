@@ -1,5 +1,4 @@
-// Build output goes to <repo>/build (same layout as the myserver app), so the APK lands at
-//   build/app/outputs/apk/debug/app-debug.apk
+// Output goes to <repo>/build
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
         .dir("../../build")

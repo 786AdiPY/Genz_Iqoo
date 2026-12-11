@@ -1,5 +1,4 @@
-// Mobile build only: put the sign reader's WebAssembly files inside the app, so signs can be read with no internet
-// (the web build loads them from a CDN instead, to keep the download small).
+// Mobile build: bundle the sign reader's wasm so it works offline.
 import { cpSync, mkdirSync } from 'node:fs'
 
 const out = 'dist/wasm'

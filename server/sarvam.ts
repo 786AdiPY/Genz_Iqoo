@@ -1,12 +1,7 @@
-/**
- * Sarvam AI client for Equal Room: speech to text (Saaras), translation (Mayura / Sarvam-Translate) and
- * text to speech (Bulbul). It runs on the server only: the API key never goes to the web app or the Android app.
- * Every call can fail (no key, no credits, no network); callers fall back to the device's own voice and the
- * existing translator, so a conversation never stops because Sarvam is unavailable.
- */
+/** Sarvam client (server only): Saaras speech to text, Mayura/Sarvam-Translate, Bulbul speech. Callers fall back if it fails. */
 const BASE = 'https://api.sarvam.ai'
 
-/** Equal Chat language codes -> Sarvam codes. Tamil, Hindi and English first; the rest Sarvam also supports. */
+/** App language codes to Sarvam codes. */
 export const SARVAM_LANG: Record<string, string> = {
   en: 'en-IN', hi: 'hi-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN', bn: 'bn-IN', mr: 'mr-IN', gu: 'gu-IN', pa: 'pa-IN', od: 'od-IN',
 }
@@ -70,7 +65,7 @@ export function createSarvam(env: Record<string, string | undefined>, doFetch: F
       const [s, t] = [code(from), code(to)]
       if (!s || !t) throw new SarvamError(`Cannot translate ${from} to ${to}.`, 400, 'bad-language')
       if (s === t) return text
-      // Mayura handles English <-> Indian language pairs; Sarvam-Translate covers Indian <-> Indian.
+      // Mayura: English pairs. Sarvam-Translate: Indian to Indian.
       const model = s === 'en-IN' || t === 'en-IN' ? 'mayura:v1' : 'sarvam-translate:v1'
       const j = await call('/translate', {
         method: 'POST',

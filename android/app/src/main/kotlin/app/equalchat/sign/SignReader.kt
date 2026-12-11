@@ -4,11 +4,7 @@ import kotlin.math.hypot
 import kotlin.math.abs
 import kotlin.math.max
 
-/**
- * Watches camera frames and turns each sign into word guesses (port of the SignReader class in src/sign.ts).
- * A sign starts when hands come up and moving, and ends when they drop for a second.
- * Not thread-safe: call [step] from the camera thread only. [onSign] is invoked on [readOn].
- */
+/** Turns camera frames into word guesses. Camera thread only. */
 class SignReader(
     private val model: SignModel,
     private val readOn: java.util.concurrent.Executor,
@@ -24,11 +20,11 @@ class SignReader(
         if (hasHands) { lastHands = f.t; seen++ } else seen = 0
         frames.add(f)
         if (!recording) {
-            // Keep ~half a second before the movement so the start of the sign isn't cut off.
+            // keep a short lead-in
             if (frames.size > 15) frames = ArrayList(frames.takeLast(15))
             if (seen >= 5 && moving()) recording = true
         } else {
-            // A sign ends when the hands are down for a full second, or after 6 s.
+            // ends after 1 s without hands, or 6 s
             val quiet = f.t - lastHands > 1000
             val tooLong = f.t - frames.first().t > 6000
             if (quiet || tooLong) {
@@ -42,7 +38,7 @@ class SignReader(
         onState(hasHands, recording)
     }
 
-    /** Did a hand move clearly (over a fifth of a shoulder width) in the last few frames, or just come into view? */
+    /** Did a hand move clearly, or just appear? */
     private fun moving(): Boolean {
         val fr = frames.takeLast(8)
         if (fr.size < 2) return false

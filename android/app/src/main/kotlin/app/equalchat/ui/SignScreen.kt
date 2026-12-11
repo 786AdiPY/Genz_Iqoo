@@ -101,7 +101,7 @@ private fun Chip(text: String, bg: Color, modifier: Modifier) {
         modifier = modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 14.dp, vertical = 8.dp))
 }
 
-/** CameraX preview + frame analysis; rebinds when the camera is flipped. */
+/** CameraX preview and analysis. */
 @Composable
 private fun CameraPreview(vm: SignViewModel, front: Boolean) {
     val context = LocalContext.current

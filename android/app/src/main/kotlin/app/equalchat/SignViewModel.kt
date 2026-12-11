@@ -29,7 +29,7 @@ data class SignUiState(
     val hands: Boolean = false,
     val recording: Boolean = false,
     val hint: String = "",
-    /** Last reading. When not sure, the person picks one ("Did you sign…?"). */
+    /** Last reading. */
     val guesses: List<Guess> = emptyList(),
     val needsConfirm: Boolean = false,
     val words: List<String> = emptyList(),
@@ -41,7 +41,7 @@ class SignViewModel(app: Application) : AndroidViewModel(app), ImageAnalysis.Ana
     private val _ui = MutableStateFlow(SignUiState())
     val ui: StateFlow<SignUiState> = _ui.asStateFlow()
 
-    /** One thread reads the camera (MediaPipe VIDEO mode needs that); another runs the sign model. */
+    /** One thread for the camera, one for the model. */
     val cameraExecutor = Executors.newSingleThreadExecutor()
     private val modelExecutor = Executors.newSingleThreadExecutor()
 
@@ -68,19 +68,19 @@ class SignViewModel(app: Application) : AndroidViewModel(app), ImageAnalysis.Ana
         }
     }
 
-    /** Called by CameraX for every frame (on [cameraExecutor]). */
+    /** Called by CameraX for each frame. */
     override fun analyze(image: ImageProxy) {
         val m = model
         val r = reader
         try {
             val now = SystemClock.uptimeMillis()
-            if (m == null || r == null || now - lastFrameAt < 30) return // ~30 fps is plenty
+            if (m == null || r == null || now - lastFrameAt < 30) return // ~30 fps
             lastFrameAt = now
             val bmp = image.toUprightBitmap()
             val (pts, handCount) = m.detect(bmp, now)
             val aspect = bmp.width.toFloat() / bmp.height
             r.step(Frame(now, pts), handCount > 0, aspect)
-            if (now - hintAt > 500) { // framing tip, a couple of times a second
+            if (now - hintAt > 500) { // framing tip
                 hintAt = now
                 val pose = !pts[11 * 2].isNaN()
                 val hint = SignMath.framingHint(pts, pose, aspect)
@@ -100,7 +100,7 @@ class SignViewModel(app: Application) : AndroidViewModel(app), ImageAnalysis.Ana
         }
     }
 
-    /** The person picked one of the "Did you sign…?" guesses. */
+    /** A "Did you sign…?" guess was picked. */
     fun confirm(word: String) = _ui.update { it.copy(words = it.words + word, needsConfirm = false) }
     fun dismissGuess() = _ui.update { it.copy(needsConfirm = false) }
     fun undo() = _ui.update { it.copy(words = it.words.dropLast(1)) }
@@ -119,7 +119,7 @@ class SignViewModel(app: Application) : AndroidViewModel(app), ImageAnalysis.Ana
     }
 }
 
-/** CameraX RGBA frame -> bitmap rotated upright (the way the person sees the picture). */
+/** Frame to an upright bitmap. */
 private fun ImageProxy.toUprightBitmap(): Bitmap {
     val bmp = toBitmap()
     val deg = imageInfo.rotationDegrees

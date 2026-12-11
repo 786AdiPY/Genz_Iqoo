@@ -14,28 +14,25 @@ import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import org.json.JSONArray
 import java.nio.FloatBuffer
 
-/** Number of points per frame: 25 body + 21 per hand. */
+/** 25 body + 21 per hand. */
 const val POINTS = 67
 
-/** One camera frame's points, x/y interleaved, normalised to the upright picture. NaN = not seen. */
+/** One frame's points, x/y interleaved. NaN = not seen. */
 class Frame(val t: Long, val pts: FloatArray) // size POINTS * 2
 
-/**
- * Everything the sign reader needs, loaded once: MediaPipe hand + pose trackers and the ONNX sign model.
- * Port of loadSignReader() in src/sign.ts. Models are read from assets/models (copied from public/models at build time).
- */
+/** MediaPipe hand and pose trackers plus the ONNX sign model (assets/models). */
 class SignModel private constructor(
     private val hands: HandLandmarker,
     private val pose: PoseLandmarker,
     private val env: OrtEnvironment,
     private val session: OrtSession,
     val labels: List<String>,
-    /** Indices (into labels) of the words the app offers. */
+    /** Offered words, as label indices. */
     val allowed: IntArray,
 ) {
     private var lastTs = 0L
 
-    /** Detects points in one upright camera picture. Call from a single thread only (MediaPipe VIDEO mode). */
+    /** Points in one picture. Single thread only. */
     fun detect(bitmap: Bitmap, tMs: Long): Pair<FloatArray, Int> {
         val ts = if (tMs > lastTs) tMs else lastTs + 1
         lastTs = ts
@@ -54,7 +51,7 @@ class SignModel private constructor(
         return out to handPts.size
     }
 
-    /** hand1 = the hand nearest body point 15, hand2 = nearest point 16 (same rule as training). */
+    /** Hand 1 is nearest body point 15, hand 2 nearest 16. */
     private fun assign(hands: List<List<FloatArray>>, pose: List<FloatArray>?): Pair<List<FloatArray>?, List<FloatArray>?> {
         if (pose == null || pose.size < 17) return hands.getOrNull(0) to hands.getOrNull(1)
         fun d2(a: FloatArray, b: FloatArray) = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])
@@ -69,7 +66,7 @@ class SignModel private constructor(
         return h1 to h2
     }
 
-    /** Word probabilities (indexed like isl_labels.json) for one recorded sign. */
+    /** Word probabilities for one sign. */
     fun probs(frames: List<Frame>, aspect: Float): FloatArray {
         val (data, n) = SignMath.rawPoints(frames)
         val points = OnnxTensor.createTensor(env, FloatBuffer.wrap(data), longArrayOf(1, n.toLong(), POINTS.toLong(), 2))
@@ -123,7 +120,6 @@ class SignModel private constructor(
             }
             val labels = strings("models/isl_labels.json")
             val vocab = runCatching { strings("models/isl_vocab.json") }.getOrNull()
-            // Only offer the signs the model was fine-tuned on, when we know them.
             val allowed = (if (vocab != null) vocab.map { labels.indexOf(it) }.filter { it >= 0 } else labels.indices.toList()).toIntArray()
             return SignModel(hands, pose, env, session, labels, allowed)
         }
