@@ -249,7 +249,7 @@ function StoryRoom({ code }: { code: string }) {
         {room.status !== 'lobby' && (
           <section className="section" aria-label="The story so far">
             <h2 className="story-h">{room.status === 'done' ? 'The finished story' : 'The story so far'}</h2>
-            <p className="story-line story-starter">{room.starter}…</p>
+            <p className="story-line story-starter">{/[,.!?]$/.test(room.starter) ? room.starter : `${room.starter}…`}</p>
             <ol className="story-parts" aria-live="polite" aria-relevant="additions">
               {room.contributions.map((c) => (
                 <li key={c.n} className={c.skipped ? 'skipped' : ''}>

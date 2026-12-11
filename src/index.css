@@ -891,7 +891,7 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus { outline: none; }
 .story-by { color: var(--ink-2); font-size: 13px; }
 .story-flag { border: 0; background: none; color: var(--ink-3); cursor: pointer; padding: 6px; }
 .story-turn { margin: 8px 12px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--raised); font-weight: 700; font-size: 17px; }
-.story-turn.mine { border-color: var(--ink); background: var(--highlight); }
+.story-turn.mine { border-color: var(--ink); background: var(--highlight); color: #16161D; }
 .story-final { font-size: 22px; line-height: 1.6; font-family: var(--display); margin: 0 0 12px; }
 .story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .story-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }

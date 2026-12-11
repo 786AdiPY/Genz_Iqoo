@@ -69,8 +69,8 @@ export class StoryError extends Error {
 }
 
 const STARTERS: Record<StoryMode, string[]> = {
-  funny: ['One day, a penguin walked into a supermarket and', 'Nobody expected the grandmother to', 'The goat wearing sunglasses decided to'],
-  adventure: ['The old map led the heroes to a cave where', 'At midnight, the bridge began to glow and', 'The ship sailed into a storm and'],
+  funny: ['One day,', 'Last night,', 'Once upon a time,'],
+  adventure: ['Long ago,', 'At midnight,', 'The old map led the heroes to a cave where'],
   friendship: ['Two neighbours who never spoke found a lost kitten and', 'On the first day at the new school,', 'When the lights went out, everyone in the building'],
   random: [],
 }
