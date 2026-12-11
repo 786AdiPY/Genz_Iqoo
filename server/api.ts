@@ -1,6 +1,7 @@
 import { createSarvam, SarvamError } from './sarvam.ts'
 import * as story from './story.ts'
 import { connectPg, type PgStore } from './pgstore.ts'
+import { blobStories, pgStories, type StoryStore } from './storystore.ts'
 import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -175,13 +176,43 @@ async function cmd<T = unknown>(...args: (string | number)[]): Promise<T> {
 }
 
 const empty = (): Db => ({ users: {}, sessions: {} })
+
+function deepFreeze<T>(o: T): T {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+    Object.freeze(o)
+    for (const v of Object.values(o)) deepFreeze(v)
+  }
+  return o
+}
+/** Postgres reads: the parsed record is kept until its version changes. It is frozen, so nothing can change it by accident. */
+let readCache: { pgs: PgStore; version: number; db: Db } | null = null
+/** For reading only. Changes go through mutate(), which loads its own copy. */
 async function load(): Promise<Db> {
+  if (!pgs) return loadFresh()
+  const store = pgs
+  const have = readCache?.pgs === store ? readCache.version : undefined
+  // Requests that arrive while a refresh is running share it (otherwise a burst would each parse the whole record).
+  if (refreshing && refreshing.store === store && refreshing.have === have) return refreshing.p
+  const p: Promise<Db> = (async () => {
+    const r = await store.get(have)
+    if (r.unchanged && readCache) return readCache.db
+    const db = r.value ? (JSON.parse(unseal(r.value)) as Db) : empty()
+    readCache = { pgs: store, version: r.version, db: deepFreeze(db) }
+    return readCache.db
+  })().finally(() => {
+    if (refreshing?.p === p) refreshing = null
+  })
+  refreshing = { store, have, p }
+  return p
+}
+let refreshing: { store: PgStore; have: number | undefined; p: Promise<Db> } | null = null
+async function loadFresh(): Promise<Db> {
   if (redis) {
     const raw = await cmd<string | null>('GET', KEY)
     return raw ? (JSON.parse(unseal(raw)) as Db) : empty()
   }
   if (pgs) {
-    const raw = await pgs.get()
+    const raw = (await pgs.get()).value
     return raw ? (JSON.parse(unseal(raw)) as Db) : empty()
   }
   if (!existsSync(DB_PATH)) return empty()
@@ -218,7 +249,7 @@ let localQueue: Promise<unknown> = Promise.resolve()
 async function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   if (pgs) {
     return pgs.locked(async () => {
-      const db = await load()
+      const db = await loadFresh()
       const out = await fn(db)
       await save(db)
       return out
@@ -227,7 +258,7 @@ async function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   if (!redis) {
     // One process on your computer: a queue is enough.
     const run = localQueue.then(async () => {
-      const db = await load()
+      const db = await loadFresh()
       const out = await fn(db)
       await save(db)
       return out
@@ -245,7 +276,7 @@ async function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
     await new Promise((r) => setTimeout(r, wait * (0.6 + Math.random() * 0.8)))
   }
   try {
-    const db = await load()
+    const db = await loadFresh()
     const out = await fn(db)
     await save(db)
     return out
@@ -613,6 +644,17 @@ export function createApi(env: Record<string, string | undefined>) {
   }
 
   const sarvam = createSarvam(env)
+  let pgStore: { pgs: PgStore; store: StoryStore } | null = null
+  const stories = (): StoryStore => {
+    if (!pgs) return blobStories({ load, mutate })
+    if (pgStore?.pgs !== pgs) {
+      pgStore = {
+        pgs,
+        store: pgStories(pgs, async () => (await load()).users),
+      }
+    }
+    return pgStore.store
+  }
 
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const url = new URL(req.url ?? '', 'http://localhost')
@@ -1128,29 +1170,34 @@ export function createApi(env: Record<string, string | undefined>) {
         return send(res, 200, { contacts: me.contacts.map((id) => db.users[id]).filter(Boolean).map((u) => ({ ...pub(u), nickname: me.nicknames?.[u.id] })) })
       }
 
-      // Equal Story: shared storytelling rooms.
+      // Equal Story: shared storytelling rooms (tables in Postgres, or the legacy record).
       const sr = path.match(/^\/story\/(shelf|rooms)(?:\/([A-Za-z0-9]{4,8}))?(?:\/([a-z-]+))?$/)
       if (sr) {
+        const st = stories()
         try {
-          if (sr[1] === 'shelf' && req.method === 'GET') return send(res, 200, { stories: story.shelf(db, me.id) })
+          if (sr[1] === 'shelf' && req.method === 'GET') return send(res, 200, { stories: await st.shelf(me.id) })
           if (sr[1] === 'rooms' && !sr[2] && req.method === 'POST') {
             if (!allowVoice(`story:${me.id}`)) return send(res, 429, { error: 'Slow down a little.' })
             const b = await readBody(req)
-            const room = await mutate((d) => story.view(d, story.createRoom(d, me.id, b.mode), me.id))
-            return send(res, 200, { room })
+            return send(res, 200, { room: (await st.create(me.id, b.mode))._view })
           }
           if (sr[1] === 'rooms' && sr[2] && !sr[3] && req.method === 'GET') {
-            const r = story.getRoom(db, sr[2])
-            const v = story.view(db, r, me.id)
-            if (v.member && url.searchParams.get('since') === String(v.v)) return send(res, 200, { unchanged: true })
-            return send(res, 200, { room: v })
+            const peek = await st.peek(sr[2], me.id)
+            if (!peek) throw new story.StoryError(404, 'This story room was not found. Check the code.')
+            if (peek.member && url.searchParams.get('since') === String(peek.v)) return send(res, 200, { unchanged: true })
+            return send(res, 200, { room: await st.read(sr[2], (d, r) => story.view(d, r, me.id)) })
           }
           if (sr[1] === 'rooms' && sr[2] && sr[3] && req.method === 'POST') {
             if (!allowVoice(`story:${me.id}`)) return send(res, 429, { error: 'Slow down a little.' })
             const b = await readBody(req)
             const code = sr[2]
-            const room = await mutate((d) => {
-              const r = story.getRoom(d, code)
+            if (sr[3] === 'report') {
+              const c = await st.read(code, (_d, r) => r.contributions.find((x) => x.n === Number(b.n)))
+              if (!c || c.user === me.id) throw new story.StoryError(400, 'Nothing to report there.')
+              await mutate((d) => { (d.reports ??= []).push({ from: me.id, about: c.user, reason: `Story ${story.normCode(code)} part ${c.n}: ${String(b.reason ?? 'inappropriate').slice(0, 200)}`, time: Date.now() }) })
+              return send(res, 200, { room: await st.read(code, (d, r) => story.view(d, r, me.id)) })
+            }
+            const room = await st.act(code, (d, r) => {
               switch (sr[3]) {
                 case 'join': story.join(d, code, me.id); break
                 case 'prefs': story.setPrefs(r, me.id, b.input, b.output); break
@@ -1161,12 +1208,6 @@ export function createApi(env: Record<string, string | undefined>) {
                 case 'leave': story.leave(r, me.id); break
                 case 'end': story.end(d, r, me.id); break
                 case 'vote-end': story.voteEnd(d, r, me.id); break
-                case 'report': {
-                  const c = r.contributions.find((x) => x.n === Number(b.n))
-                  if (!c || c.user === me.id) throw new story.StoryError(400, 'Nothing to report there.')
-                  ;(d.reports ??= []).push({ from: me.id, about: c.user, reason: `Story ${r.code} part ${c.n}: ${String(b.reason ?? 'inappropriate').slice(0, 200)}`, time: Date.now() })
-                  break
-                }
                 default: throw new story.StoryError(404, 'Not found')
               }
               return story.view(d, r, me.id)

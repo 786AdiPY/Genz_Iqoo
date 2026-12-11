@@ -25,4 +25,19 @@ describe.skipIf(!url)('Postgres storage', () => {
       await second.close()
     }
   })
+
+  it('keeps a room to six people when many join at once, and stores it in real tables', async () => {
+    const api = await startApi({ DATABASE_URL: url! })
+    try {
+      const tag = Date.now().toString(36)
+      const host = await api.signup(`host${tag}`)
+      const code = (await api.call('POST', '/story/rooms', { session: host, body: {} })).body.room.code as string
+      const sessions = await Promise.all(Array.from({ length: 9 }, (_, i) => api.signup(`gamer${tag}${i}`)))
+      const res = await Promise.all(sessions.map((s) => api.call('POST', `/story/rooms/${code}/join`, { session: s })))
+      expect(res.filter((r) => r.status === 200)).toHaveLength(5)
+      expect(res.filter((r) => r.status === 409)).toHaveLength(4)
+    } finally {
+      await api.close()
+    }
+  })
 })
