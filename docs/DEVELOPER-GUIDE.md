@@ -190,7 +190,16 @@ adb logcat -d | grep -i chromium                # WebView errors
 ```
 
   Checked this way: the APK installs, launches and draws the landing page. Edge-to-edge is forced on (`adjustMarginsForEdgeToEdge: "force"` in `capacitor.config.json`) because Android 15 draws apps under the status bar. Still to check: the status bar icon colour on a light page, the camera and microphone prompts, and the sign reader.
-- The emulator reaches the dev server at `http://10.0.2.2:5173`, but the app blocks cleartext and mixed content. Test against an HTTPS server, or add a debug-only network security config.
+- **"Failed to fetch" in the app** means the APK cannot reach its server. The shipped `.env.mobile` points at the old AnyWay deployment, which has no CORS headers for the app (its preflight gets a 401), so the WebView blocks every call. Point the app at a server that runs this repo's code. To test on the emulator against your own computer:
+
+```bash
+echo 'VITE_API_BASE=http://localhost:5173' > .env.mobile.local   # git-ignored, overrides .env.mobile
+npm run dev -- --host 127.0.0.1 &                                # API + web, on your Postgres if DATABASE_URL is set
+adb reverse tcp:5173 tcp:5173                                    # the emulator's localhost -> this computer
+npm run mobile:apk && adb install -r mobile/app/build/outputs/apk/debug/app-debug.apk
+```
+
+  Debug builds allow cleartext HTTP (`mobile/app/src/debug/AndroidManifest.xml`); release builds do not. Verified this way on the emulator: one-tap guest account, chat list, Nexconn connect, Equal Story room with QR. Before shipping, deploy the server and set `VITE_API_BASE` in `.env.mobile` to its HTTPS address.
 - Release: create a keystore (never commit it), add a `signingConfigs` block in `mobile/app/build.gradle`, then `./gradlew assembleRelease`.
 
 **Known gaps**
