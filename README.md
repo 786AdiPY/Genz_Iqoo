@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" alt="" width="84" height="84">
-
 # AnyWay Chat
 
 **One chat where deaf, blind and non-speaking people talk with anyone, each in their own way.**
@@ -9,32 +7,10 @@
 A deaf person signs to the camera and their friend reads it. A blind person speaks and hears every reply.
 A person who can't speak taps pictures and AnyWay says it out loud. The other person just chats normally.
 
-[![CI](https://github.com/Anywaychat/AnyWay-Chat/actions/workflows/ci.yml/badge.svg)](https://github.com/Anywaychat/AnyWay-Chat/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-103%20passing-157F3D)
-![Nexconn Chat SDK](https://img.shields.io/badge/Nexconn-Chat%20SDK-D7322A)
-![Nexconn Call SDK](https://img.shields.io/badge/Nexconn-Call%20SDK-D7322A)
-![On-device AI](https://img.shields.io/badge/AI-on%20the%20device-22305E)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-157F3D)](CONTRIBUTING.md)
-
-[**Live app**](https://anywaychat.vercel.app) ·
-[**Try it now, no sign-up**](https://anywaychat.vercel.app/try) ·
-[Usage dashboard](https://anywaychat.vercel.app/admin)
-
 </div>
-
-<br>
-
-<img alt="A deaf user's chat with Arjun, who is blind. Arjun's spoken message is shown as text and played as Indian Sign Language videos. Below, the camera has read the user's sign: HELLO, ready to send." src=".github/assets/deaf-chat-read.png">
-
-<p align="center"><sub>A deaf user signs HELLO to the laptop camera; AnyWay reads it on the device and Arjun, who is blind, will hear it. Every screenshot here is the real app.</sub></p>
 
 | | |
 | --- | --- |
-| Live app | https://anywaychat.vercel.app |
-| Judge it in 2 minutes | https://anywaychat.vercel.app/try (one tap, no sign-up) |
-| Real usage | https://anywaychat.vercel.app/admin (open to anyone, no key; guests and demo friends counted apart) |
-| Code | https://github.com/Anywaychat/AnyWay-Chat |
 | Nexconn App Key | `qf3d5gbjqvm4h` (public by design; the App Secret stays on the server) |
 | Built for | Nexconn Build Challenge 2026 · Humanitarian & Social Good |
 
@@ -60,7 +36,7 @@ A person who can't speak taps pictures and AnyWay says it out loud. The other pe
 
 No sign-up, no second person needed.
 
-1. Open **[anywaychat.vercel.app/try](https://anywaychat.vercel.app/try)** and pick a way of talking: **I'm deaf**, **I'm blind**, **I can't speak** or **I talk and type**. One tap makes a guest account.
+1. Open the **/try** page and pick a way of talking: **I'm deaf**, **I'm blind**, **I can't speak** or **I talk and type**. One tap makes a guest account.
 2. Three demo friends are already waiting, each answering in their own way: **Priya** is deaf and signs, **Arjun** is blind and talks, **Meera** can't speak and taps.
 3. A **"Things to try"** card shows three steps for your way of talking, for example:
    - **Deaf:** open Arjun's chat, raise your hands and sign HELLO. AnyWay reads your sign on the laptop and Arjun hears it.
@@ -68,10 +44,6 @@ No sign-up, no second person needed.
    - **Can't speak:** tap a picture phrase; AnyWay says it aloud and sends it.
 4. **Call yourself from your phone.** Scan the QR code with your phone, pick a way of talking there, and press **Video call** on the laptop. Talk on one screen and watch live captions, signs and translations arrive on the other.
 5. Switch to another way of talking any time from the card. Like it? **Keep** the guest account with a username and password.
-
-| Call yourself from your phone | Live captions on the call | On a phone |
-| --- | --- | --- |
-| <img src=".github/assets/pair-qr.png" alt="A QR code that opens AnyWay on your phone as a second person, already in a chat with you." width="420"> | <img src=".github/assets/call-laptop.png" alt="A video call. The laptop user signed hello, and the caption 'You (signed): Hello' shows, with quick tap replies below." width="420"> | <img src=".github/assets/phone-home.png" alt="The chat list on a phone with the things-to-try card on top." width="190"> |
 
 ## The problem
 
@@ -100,10 +72,6 @@ AnyWay translates **between** ways of communicating, inside one conversation:
 Every message is also **translated** into the reader's language (11 Indian languages), with the original underneath.
 
 It works the same for **older people losing their sight or hearing**, with nothing new to learn: text up to *Huge* and high contrast in every mode, every message read aloud in blind mode, and live captions on calls.
-
-| Blind: dark, spoken, "Hey Chat" | Can't speak: tap to talk | Talk & type: see how Priya signed |
-| --- | --- | --- |
-| <img src=".github/assets/blind-home.png" alt="Blind mode: a dark screen, the things-to-try card, and the 'Say Hey Chat' button." width="300"> | <img src=".github/assets/speech-chat.png" alt="Non-speaking mode: a picture phrase board with Yes, No, Thank you, I need help." width="300"> | <img src=".github/assets/standard-chat.png" alt="A message from Priya labelled 'Signed in ISL · HELLO · I · DEAF'." width="300"> |
 
 ## What's new here
 
@@ -205,8 +173,8 @@ The API tests start the real server code on a temporary database. Separately, an
 Needs Node 20+ and a Nexconn app (free plan).
 
 ```bash
-git clone https://github.com/Anywaychat/AnyWay-Chat.git
-cd AnyWay-Chat
+git clone https://github.com/786AdiPY/Genz_Iqoo.git
+cd Genz_Iqoo
 npm install
 cp .env.example .env.local   # add your Nexconn App Key and App Secret
 npm run dev
