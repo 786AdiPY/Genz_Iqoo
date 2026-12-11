@@ -27,7 +27,7 @@ const BOARDS: Record<string, Tile[]> = {
   ],
 }
 // How often each phrase is tapped, on this device, for the "Most used" board.
-const USED_KEY = 'anyway.phrases.used'
+const USED_KEY = 'equalchat.phrases.used'
 const readUsed = (): Record<string, number> => {
   try {
     return JSON.parse(localStorage.getItem(USED_KEY) ?? '{}') as Record<string, number>

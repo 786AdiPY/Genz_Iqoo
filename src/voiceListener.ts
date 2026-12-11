@@ -16,7 +16,7 @@ const MAX_SPEECH = 10 // a very long utterance is cut here
 
 /**
  * Starts listening. `onUtterance` gets each utterance as 16 kHz mono audio. `muted()` is checked all the time: while it
- * is true (the app is talking, or listening is paused) nothing is collected, so AnyWay never hears its own voice.
+ * is true (the app is talking, or listening is paused) nothing is collected, so Equal Chat never hears its own voice.
  * Resolves to a stop function, or throws if the microphone can't be used.
  */
 export async function startAlwaysOn(onUtterance: (audio: Float32Array) => void, muted: () => boolean, onDead?: () => void): Promise<() => void> {
@@ -72,7 +72,7 @@ export async function startAlwaysOn(onUtterance: (audio: Float32Array) => void, 
   node.onaudioprocess = (e) => {
     const data = e.inputBuffer.getChannelData(0)
     if (!alive) for (let i = 0; i < data.length; i += 8) if (Math.abs(data[i]) > 0.0005) { alive = true; break }
-    // While AnyWay talks (and a moment after, for the echo), hear nothing.
+    // While Equal Chat talks (and a moment after, for the echo), hear nothing.
     if (muted()) {
       mutedUntil = performance.now() + 600
       speech = null

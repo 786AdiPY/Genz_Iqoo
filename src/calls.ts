@@ -26,7 +26,7 @@ let connectedAt: number | null = null
 let placedAt = 0
 
 function session() {
-  return sessionStorage.getItem('anyway.session') ?? localStorage.getItem('anyway.session') ?? ''
+  return sessionStorage.getItem('equalchat.session') ?? localStorage.getItem('equalchat.session') ?? ''
 }
 
 /** Saves the finished call to this user's history on our server. */

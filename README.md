@@ -1,11 +1,15 @@
 <div align="center">
 
-# AnyWay Chat
+# Equal Chat
 
-**One chat where deaf, blind and non-speaking people talk with anyone, each in their own way.**
+**Equal Chat: one room, everyone talks their way.**
+
+*Everyone speaks differently. Equal Chat makes it equal.*
+
+One chat where deaf, blind and non-speaking people talk with anyone, each in their own way.
 
 A deaf person signs to the camera and their friend reads it. A blind person speaks and hears every reply.
-A person who can't speak taps pictures and AnyWay says it out loud. The other person just chats normally.
+A person who can't speak taps pictures and Equal Chat says it out loud. The other person just chats normally.
 
 </div>
 
@@ -39,9 +43,9 @@ No sign-up, no second person needed.
 1. Open the **/try** page and pick a way of talking: **I'm deaf**, **I'm blind**, **I can't speak** or **I talk and type**. One tap makes a guest account.
 2. Three demo friends are already waiting, each answering in their own way: **Priya** is deaf and signs, **Arjun** is blind and talks, **Meera** can't speak and taps.
 3. A **"Things to try"** card shows three steps for your way of talking, for example:
-   - **Deaf:** open Arjun's chat, raise your hands and sign HELLO. AnyWay reads your sign on the laptop and Arjun hears it.
+   - **Deaf:** open Arjun's chat, raise your hands and sign HELLO. Equal Chat reads your sign on the laptop and Arjun hears it.
    - **Blind:** say *"Hey Chat, read my messages"*, then *"Hey Chat, tell Meera I'm on my way"*.
-   - **Can't speak:** tap a picture phrase; AnyWay says it aloud and sends it.
+   - **Can't speak:** tap a picture phrase; Equal Chat says it aloud and sends it.
 4. **Call yourself from your phone.** Scan the QR code with your phone, pick a way of talking there, and press **Video call** on the laptop. Talk on one screen and watch live captions, signs and translations arrive on the other.
 5. Switch to another way of talking any time from the card. Like it? **Keep** the guest account with a username and password.
 
@@ -60,7 +64,7 @@ So today a blind teenager waits for a parent to read his messages, a deaf custom
 
 ## Who it's for
 
-AnyWay translates **between** ways of communicating, inside one conversation:
+Equal Chat translates **between** ways of communicating, inside one conversation:
 
 | You are | You send by | You receive as |
 | --- | --- | --- |
@@ -139,7 +143,7 @@ flowchart LR
 
 ## Privacy and security
 
-- Sign reading, writing out voice notes, photo descriptions and the natural voice all run **on the device**: AnyWay's own server never receives camera or microphone data.
+- Sign reading, writing out voice notes, photo descriptions and the natural voice all run **on the device**: Equal Chat's own server never receives camera or microphone data.
 - What you choose to send (messages, photos, voice notes, video messages) and calls go through Nexconn. "Hey Chat", dictation and live call captions use the browser's built-in speech recognition, which in Chrome and Edge may process audio on Google's or Microsoft's servers. Translation sends the message text to Google Cloud Translation (or, without an API key, Google's public endpoint and MyMemory).
 - Full details: [PRIVACY.md](PRIVACY.md).
 - With `DATA_KEY` set, everything the server stores is **encrypted at rest** (AES-256-GCM). Passwords are scrypt hashes; logins are stored only as SHA-256 hashes, so a copy of the database can't be used to sign in.
@@ -190,7 +194,7 @@ Open http://localhost:5173. Accounts are saved in `data/db.json` locally, or in 
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Push notifications (optional) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Same as the `KV_` pair, under Upstash's own names (either works) |
 | `GOOGLE_TRANSLATE_API_KEY` | Official Google Cloud Translation API (recommended for the live app). Without it, free public endpoints are used |
-| `ANYWAY_DB_PATH` | Where the local database file goes (default `data/db.json`; the tests use a temporary one) |
+| `EQUALCHAT_DB_PATH` | Where the local database file goes (default `data/db.json`; the tests use a temporary one) |
 
 ## Limitations
 
@@ -200,7 +204,7 @@ Open http://localhost:5173. Accounts are saved in `data/db.json` locally, or in 
 
 ## Contributing
 
-AnyWay Chat is an open-source project, and we want help from developers, designers, sign language users, blind and deaf testers, translators and researchers.
+Equal Chat is an open-source project, and we want help from developers, designers, sign language users, blind and deaf testers, translators and researchers.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to set up the project and send a pull request
 - [ROADMAP.md](ROADMAP.md): what works today, and what we want to build next
@@ -213,11 +217,13 @@ Everything described above this section works in the app today. Planned work is 
 
 Built for the Nexconn Build Challenge 2026, starting Nov 15, 2026. ISL sign videos and training data: the INCLUDE dataset by AI4Bharat (CC BY 4.0); the signer in the screenshots is from INCLUDE.
 
+**Based on AnyWay Chat.** Equal Chat started from the open-source AnyWay Chat project (built for the Nexconn Build Challenge 2026; GPL-3.0) and keeps its history and licence. New work for the iQOO Builders Cup (the Android apps, the Sarvam voice pipeline, Equal Room) is kept in separate commits.
+
 Made in India. Built for everyone.
 
 ## Licenses
 
-AnyWay Chat is free and open source under the [GNU General Public License v3.0](LICENSE) (GPL-3.0). You may use, study, change and share it; if you share a changed version, it must stay open under the same licence.
+Equal Chat is free and open source under the [GNU General Public License v3.0](LICENSE) (GPL-3.0). You may use, study, change and share it; if you share a changed version, it must stay open under the same licence.
 
 It builds on open data, models and libraries, each under its own license:
 

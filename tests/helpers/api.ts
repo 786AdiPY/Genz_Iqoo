@@ -11,13 +11,13 @@ export type Reply = { status: number; body: Json }
 let nextIp = 1
 
 /**
- * Runs the real AnyWay API (server/api.ts) on a random local port with its own temporary database file.
+ * Runs the real Equal Chat API (server/api.ts) on a random local port with its own temporary database file.
  * No Nexconn keys are set, so nothing is sent to the chat service: tokens come back empty and demo messages are skipped.
  */
 export async function startApi(env: Record<string, string> = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'anyway-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'equalchat-test-'))
   const dbPath = join(dir, 'db.json')
-  const handler = createApi({ ANYWAY_DB_PATH: dbPath, ...env })
+  const handler = createApi({ EQUALCHAT_DB_PATH: dbPath, ...env })
   const server = createServer((req, res) => {
     void handler(req, res, () => {
       res.statusCode = 404

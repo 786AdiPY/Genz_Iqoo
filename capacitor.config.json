@@ -1,0 +1,7 @@
+{
+  "appId": "app.equalchat.room",
+  "appName": "Equal Chat",
+  "webDir": "dist",
+  "android": { "path": "mobile" },
+  "server": { "androidScheme": "https" }
+}

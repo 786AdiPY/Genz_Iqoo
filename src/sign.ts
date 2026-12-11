@@ -23,8 +23,10 @@ let ready: Promise<{ hands: HandLandmarker; pose: PoseLandmarker; model: Inferen
 export function loadSignReader() {
   ready ??= (async () => {
     const [{ FilesetResolver, HandLandmarker, PoseLandmarker }, ort] = await Promise.all([import('@mediapipe/tasks-vision'), import('onnxruntime-web')])
-    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4/dist/'
-    const fs = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm')
+    // mobile bundles the wasm (offline); web uses a CDN
+    const local = import.meta.env.MODE === 'mobile'
+    ort.env.wasm.wasmPaths = local ? '/wasm/ort/' : 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4/dist/'
+    const fs = await FilesetResolver.forVisionTasks(local ? '/wasm/mediapipe' : 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm')
     const [hands, pose, model, labels, vocab] = await Promise.all([
       HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/models/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }),
       PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'GPU' }, runningMode: 'VIDEO' }),
@@ -415,7 +417,7 @@ export async function topWords(frames: Frame[], aspect: number, k = 10): Promise
  * words not taught never changed; wrong words used without asking: see MINE_SURE_LEAD. The probabilities say which signs an attempt resembles, even when the top one is
  * wrong, so the same person's same sign gives a similar pattern. */
 export type MineWords = Record<string, { id: string; v: number[] }[]>
-const MINE_KEY = 'anyway.mysigns.v1'
+const MINE_KEY = 'equalchat.mysigns.v1'
 const MINE_PER_WORD = 5
 const MINE_MODEL_UNSURE = 0.5
 const MINE_MIN_SIM = 0.7

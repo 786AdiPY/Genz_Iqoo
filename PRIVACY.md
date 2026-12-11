@@ -1,10 +1,10 @@
 # Privacy
 
-AnyWay Chat is used by people who are deaf, blind or can't speak to talk with family, friends, doctors and colleagues. This page explains, in plain words, what happens to your information in the app at [anywaychat.vercel.app](https://anywaychat.vercel.app). It describes what the code in this repository does.
+Equal Chat is used by people who are deaf, blind or can't speak to talk with family, friends, doctors and colleagues. This page explains, in plain words, what happens to your information in the app at [anywaychat.vercel.app](https://anywaychat.vercel.app). It describes what the code in this repository does.
 
 ## What stays on your device
 
-These run inside your browser. AnyWay's own server never receives the camera picture or the sound:
+These run inside your browser. Equal Chat's own server never receives the camera picture or the sound:
 
 - **Sign reading.** The camera picture is turned into hand and body points and read on your device.
 - **Writing out voice notes** (Whisper), **photo descriptions** (Florence-2) and the **natural voice** (Kokoro).
@@ -61,10 +61,10 @@ Your browser shows when the camera or microphone is on. You can take the permiss
 
 ## Children
 
-When you create an account, we ask whether you are 18 or older, or under 18 with a parent's or guardian's agreement, and keep your answer and its date. If you are under 18, please use AnyWay only with your parent's or guardian's permission. A parent or guardian can ask us to delete a child's account at any time.
+When you create an account, we ask whether you are 18 or older, or under 18 with a parent's or guardian's agreement, and keep your answer and its date. If you are under 18, please use Equal Chat only with your parent's or guardian's permission. A parent or guardian can ask us to delete a child's account at any time.
 
 ## Your choices and questions
 
-You can ask for a copy of your information, ask us to correct or delete it, or report a privacy problem. Contact the maintainers through the [AnyWay Chat organisation on GitHub](https://github.com/Anywaychat). For anything sensitive, use a [private report](https://github.com/Anywaychat/AnyWay-Chat/security/advisories/new).
+You can ask for a copy of your information, ask us to correct or delete it, or report a privacy problem. Contact the maintainers through the [Equal Chat organisation on GitHub](https://github.com/Anywaychat). For anything sensitive, use a [private report](https://github.com/Anywaychat/AnyWay-Chat/security/advisories/new).
 
 We'll update this page when the app changes, and the changes are visible in this repository's history.

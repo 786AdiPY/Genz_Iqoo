@@ -9,7 +9,7 @@ import SignStrip from '../components/SignStrip'
 import PhraseBoard from '../components/PhraseBoard'
 
 /**
- * Go mode: one phone between two people, AnyWay interprets both ways. Nothing is sent anywhere except text for
+ * Go mode: one phone between two people, Equal Chat interprets both ways. Nothing is sent anywhere except text for
  * translation, and nothing is saved.
  * - Your half: what they said, in your language (signs for deaf users, read aloud for blind users), and your way to answer.
  * - Their half (upside down on a phone, so it faces them): what you said, big, and spoken aloud for them; plus a big
@@ -21,7 +21,7 @@ const SHOW: Record<Mode, string> = {
   deaf: 'I am deaf. Please speak to my phone, or type here. I will read it and answer.',
   speech: 'I can’t speak. Please talk to my phone, and it will say my answers out loud.',
   blind: 'I am blind. Please speak to me or type here, and my phone will read it to me.',
-  standard: 'Please speak to my phone, or type here. AnyWay will translate for us.',
+  standard: 'Please speak to my phone, or type here. Equal Chat will translate for us.',
 }
 
 export default function Go() {
@@ -91,7 +91,7 @@ export default function Go() {
 
       <div className="go2-seam">
         <ArrowUpDown size={16} aria-hidden="true" />
-        <span>AnyWay interpreter: put the phone between you</span>
+        <span>Equal Chat interpreter: put the phone between you</span>
         <button type="button" className="chip-btn" aria-pressed={flip} onClick={() => setFlip((f) => !f)}><RotateCcw size={13} aria-hidden="true" />{flip ? 'Facing them' : 'Facing me'}</button>
       </div>
 
@@ -117,7 +117,7 @@ export default function Go() {
         {way === 'sign' && <SignCamera context={lastThem?.mine ?? ''} onSend={(text) => void fromMe(text, 'signed')} />}
         {way === 'tap' && <PhraseBoard onPick={(t) => void fromMe(t, 'tapped')} />}
         {way === 'speak' && <SpeakButton lang={myLang} label="Speak" onSay={(t) => void fromMe(t, 'spoken')} big={blind} />}
-        {way === 'type' && <TypeBox placeholder={mode === 'speech' || mode === 'deaf' ? 'Type, and AnyWay says it out loud' : 'Type your answer'} onSay={(t) => void fromMe(t, 'typed')} />}
+        {way === 'type' && <TypeBox placeholder={mode === 'speech' || mode === 'deaf' ? 'Type, and Equal Chat says it out loud' : 'Type your answer'} onSay={(t) => void fromMe(t, 'typed')} />}
 
         {turns.length > 1 && (
           <details className="go2-log">

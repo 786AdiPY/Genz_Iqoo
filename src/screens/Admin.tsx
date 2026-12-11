@@ -50,7 +50,7 @@ export default function Admin() {
   return (
     <main className="admin">
       <header className="admin-head">
-        <div className="brand"><span className="brand-mark"><MessageCircle size={18} aria-hidden="true" /></span>AnyWay Chat · Dashboard</div>
+        <div className="brand"><span className="brand-mark"><MessageCircle size={18} aria-hidden="true" /></span>Equal Chat · Dashboard</div>
         <button className="btn" onClick={load}><RefreshCw size={16} aria-hidden="true" />Refresh</button>
       </header>
       {err && <p className="form-error" role="alert">Could not load: {err}</p>}

@@ -627,7 +627,7 @@ function SpeechComposer({ onSend }: { onSend: SendFn }) {
         {making && <span className="hint" role="status" style={{ margin: 0 }}>{making}</span>}
       </div>
       <PhraseBoard onPick={(t) => send(t, { mode: 'speech', how: 'tapped' })} />
-      <TextField onSend={send} mode="speech" placeholder={asVoice ? 'Type, and it goes as a voice message' : 'Or type, and AnyWay will say it'} />
+      <TextField onSend={send} mode="speech" placeholder={asVoice ? 'Type, and it goes as a voice message' : 'Or type, and Equal Chat will say it'} />
     </div>
   )
 }

@@ -306,7 +306,7 @@ function LangRow() {
   )
 }
 
-/** Blind users: how new messages are read out, how fast AnyWay talks, and message sounds. */
+/** Blind users: how new messages are read out, how fast Equal Chat talks, and message sounds. */
 function Listening() {
   const p = useBlindPrefs()
   const opts: [Announce, string, string][] = [['full', 'Read the whole message', 'Who sent it and what it says'], ['sender', 'Only who sent it', 'Private: the message is not read out'], ['off', 'Silent', 'Only the message sound']]
@@ -337,20 +337,20 @@ function Listening() {
 }
 
 const SAMPLE: Record<string, string> = {
-  en: 'Hello. This is how AnyWay sounds.',
-  hi: 'नमस्ते। AnyWay ऐसे बोलता है।',
-  ta: 'வணக்கம். AnyWay இப்படித்தான் பேசும்.',
-  te: 'నమస్కారం. AnyWay ఇలా మాట్లాడుతుంది.',
-  kn: 'ನಮಸ್ಕಾರ. AnyWay ಹೀಗೆ ಮಾತನಾಡುತ್ತದೆ.',
-  ml: 'നമസ്കാരം. AnyWay ഇങ്ങനെയാണ് സംസാരിക്കുന്നത്.',
-  bn: 'নমস্কার। AnyWay এভাবে কথা বলে।',
-  mr: 'नमस्कार. AnyWay असे बोलते.',
-  gu: 'નમસ્તે. AnyWay આ રીતે બોલે છે.',
-  pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ। AnyWay ਇਸ ਤਰ੍ਹਾਂ ਬੋਲਦਾ ਹੈ।',
-  ur: 'السلام علیکم۔ AnyWay ایسے بولتا ہے۔',
+  en: 'Hello. This is how Equal Chat sounds.',
+  hi: 'नमस्ते। Equal Chat ऐसे बोलता है।',
+  ta: 'வணக்கம். Equal Chat இப்படித்தான் பேசும்.',
+  te: 'నమస్కారం. Equal Chat ఇలా మాట్లాడుతుంది.',
+  kn: 'ನಮಸ್ಕಾರ. Equal Chat ಹೀಗೆ ಮಾತನಾಡುತ್ತದೆ.',
+  ml: 'നമസ്കാരം. Equal Chat ഇങ്ങനെയാണ് സംസാരിക്കുന്നത്.',
+  bn: 'নমস্কার। Equal Chat এভাবে কথা বলে।',
+  mr: 'नमस्कार. Equal Chat असे बोलते.',
+  gu: 'નમસ્તે. Equal Chat આ રીતે બોલે છે.',
+  pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ। Equal Chat ਇਸ ਤਰ੍ਹਾਂ ਬੋਲਦਾ ਹੈ।',
+  ur: 'السلام علیکم۔ Equal Chat ایسے بولتا ہے۔',
 }
 
-/** The voice AnyWay speaks with: which voice, how fast, and the optional natural (English) voice.
+/** The voice Equal Chat speaks with: which voice, how fast, and the optional natural (English) voice.
  *  For someone who can't speak this is their own voice, so they can pick one that suits them. */
 function VoiceSettings({ mine }: { mine: boolean }) {
   const lang = useLang()

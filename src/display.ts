@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 /** Per-device display choices: text size, light/dark, high contrast. */
 export type Display = { theme: 'auto' | 'light' | 'dark'; contrast: boolean; size: number }
-const KEY = 'anyway.display'
+const KEY = 'equalchat.display'
 const DEF: Display = { theme: 'auto', contrast: false, size: 1 }
 export const SIZES = [{ v: 0.9, label: 'Small' }, { v: 1, label: 'Normal' }, { v: 1.15, label: 'Large' }, { v: 1.3, label: 'Larger' }, { v: 1.5, label: 'Huge' }]
 

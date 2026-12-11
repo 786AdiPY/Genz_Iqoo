@@ -16,8 +16,8 @@ export default function FlashAlert() {
       clearTimeout(t)
       t = window.setTimeout(() => setF(null), 6000)
     }
-    window.addEventListener('anyway:flash', on)
-    return () => { window.removeEventListener('anyway:flash', on); clearTimeout(t) }
+    window.addEventListener('equalchat:flash', on)
+    return () => { window.removeEventListener('equalchat:flash', on); clearTimeout(t) }
   }, [])
   if (!f) return null
   return (

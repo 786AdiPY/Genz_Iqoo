@@ -9,7 +9,7 @@ describe('demo friends answer in their own way', () => {
     expect(r.gloss).toBe('HELLO · NICE')
     expect(demoReply('demopriya', 'dinner tonight?', 'text').gloss).toMatch(/HUNGRY/)
   })
-  it('Arjun (blind) says AnyWay read it to him, and describes photos', () => {
+  it('Arjun (blind) says Equal Chat read it to him, and describes photos', () => {
     expect(demoReply('demoarjun', 'hello', 'text').text).toMatch(/read your message/)
     expect(demoReply('demoarjun', '', 'image').text).toMatch(/described your photo/)
     expect(demoReply('demoarjun', 'hello', 'text').gloss).toBeUndefined()

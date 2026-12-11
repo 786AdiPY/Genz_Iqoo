@@ -14,12 +14,12 @@ import { howMade, SAID_VERB } from '../origin'
 
 /**
  * For blind users: "Hey Chat" works on every screen, and every new message is read aloud.
- * Every way of talking to AnyWay (Hey Chat, the big Tap to speak button, the Space key) comes here first.
+ * Every way of talking to Equal Chat (Hey Chat, the big Tap to speak button, the Space key) comes here first.
  */
 type MicState = 'checking' | 'ask' | 'ok' | 'denied'
 
 const BLOCKED_HELP =
-  'The microphone is turned off for AnyWay, so I cannot hear you. To turn it on, open the site settings next to the web address at the top, and set Microphone to Allow. On a phone, tap the icon left of the address, then Permissions, then Microphone. I will start listening by myself once it is allowed.'
+  'The microphone is turned off for Equal Chat, so I cannot hear you. To turn it on, open the site settings next to the web address at the top, and set Microphone to Allow. On a phone, tap the icon left of the address, then Permissions, then Microphone. I will start listening by myself once it is allowed.'
 
 export default function VoiceAssistant() {
   const auth = useAuth()
@@ -46,7 +46,7 @@ export default function VoiceAssistant() {
   const userId = user?.id
 
   // The microphone: ask for it out loud before listening. A blind person can't see the browser's permission popup, and
-  // listening straight away made it pop up unannounced; when it was missed, AnyWay said the microphone was "blocked".
+  // listening straight away made it pop up unannounced; when it was missed, Equal Chat said the microphone was "blocked".
   useEffect(() => {
     if (!userId || !canListen) return
     let alive = true
@@ -75,7 +75,7 @@ export default function VoiceAssistant() {
       setMic(ok ? 'ok' : 'denied')
       if (ok) announce('Thank you. I can hear you now.', true)
     }
-    announce('Welcome to AnyWay. To talk to me, I need your microphone. Your browser will ask now. Choose Allow.', true)
+    announce('Welcome to Equal Chat. To talk to me, I need your microphone. Your browser will ask now. Choose Allow.', true)
     void whenQuiet().then(go)
     const tap = () => void go()
     window.addEventListener('pointerdown', tap, { once: true })
@@ -104,9 +104,9 @@ export default function VoiceAssistant() {
       const total = unread.reduce((n, c) => n + c.unread, 0)
       const from = unread.slice(0, 3).map((c) => (c.key.startsWith('group:') ? ctx.current.groups.find((g) => `group:${g.id}` === c.key)?.name : contactById(c.key.slice(7)).name)).filter(Boolean)
       await whenQuiet()
-      // Someone trying AnyWay for the first time hears what to say first.
+      // Someone trying Equal Chat for the first time hears what to say first.
       const tip = user.guest ? ` To start, say: Hey Chat, read my messages. Or: Hey Chat, tell Meera I'm on my way.` : ''
-      announce(`${hello}${user.guest ? '' : `, ${first}`}. ${user.guest ? 'Welcome to AnyWay. ' : ''}${total ? `You have ${total} unread message${total > 1 ? 's' : ''}${from.length ? ` from ${from.join(' and ')}` : ''}.` : 'No new messages.'}${listening ? ` Say, Hey Chat, whenever you need me.${tip}` : ' Use the Tap to speak button, or the Space key, to talk to me.'}`)
+      announce(`${hello}${user.guest ? '' : `, ${first}`}. ${user.guest ? 'Welcome to Equal Chat. ' : ''}${total ? `You have ${total} unread message${total > 1 ? 's' : ''}${from.length ? ` from ${from.join(' and ')}` : ''}.` : 'No new messages.'}${listening ? ` Say, Hey Chat, whenever you need me.${tip}` : ' Use the Tap to speak button, or the Space key, to talk to me.'}`)
     }, 1500)
   }, [user, mic])
 
@@ -392,7 +392,7 @@ export default function VoiceAssistant() {
     if (state === 'nomic' || state === 'unavailable') wasStuck.current = true
     else if (state === 'waiting') wasStuck.current = false
   }, [state])
-  // Escape stops AnyWay talking, on any screen (talking over it doesn't work: listening pauses while it speaks).
+  // Escape stops Equal Chat talking, on any screen (talking over it doesn't work: listening pauses while it speaks).
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && stopSpeaking()
     window.addEventListener('keydown', key)
@@ -415,8 +415,8 @@ export default function VoiceAssistant() {
   if (mic === 'denied')
     return (
       <div className="mic-help" role="alert">
-        <strong>The microphone is off for AnyWay</strong>
-        <span>Open the site settings next to the web address and set Microphone to Allow. AnyWay starts listening by itself.</span>
+        <strong>The microphone is off for Equal Chat</strong>
+        <span>Open the site settings next to the web address and set Microphone to Allow. Equal Chat starts listening by itself.</span>
         <button className="btn primary" onClick={() => void requestMic().then((ok) => ok && setMic('ok'))}>Try again</button>
       </div>
     )

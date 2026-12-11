@@ -3,8 +3,8 @@ import { useAuth } from './state'
 
 export { AS, SHORT, STEPS, type Step } from './trySteps'
 
-export const DONE_KEY = 'anyway.tried'
-const HIDE_KEY = 'anyway.tryHidden'
+export const DONE_KEY = 'equalchat.tried'
+const HIDE_KEY = 'equalchat.tryHidden'
 export const read = (k: string) => {
   try {
     return localStorage.getItem(k)

@@ -91,7 +91,7 @@ if (canSpeak) {
 const GOOD = /google|natural|neural|premium|enhanced|wavenet|siri/i
 let chosen: Record<string, string> = (() => {
   try {
-    return JSON.parse(localStorage.getItem('anyway.voices') ?? '{}') as Record<string, string>
+    return JSON.parse(localStorage.getItem('equalchat.voices') ?? '{}') as Record<string, string>
   } catch {
     return {}
   }
@@ -112,7 +112,7 @@ export function chooseVoice(lang: string, name: string) {
   chosen = { ...chosen, [baseOf(lang)]: name }
   voiceSubs.forEach((f) => f())
   try {
-    localStorage.setItem('anyway.voices', JSON.stringify(chosen))
+    localStorage.setItem('equalchat.voices', JSON.stringify(chosen))
   } catch {
     /* storage full */
   }
@@ -124,7 +124,7 @@ export const chosenVoices = () => chosen
 export function setChosenVoices(v: Record<string, string>) {
   chosen = { ...v }
   try {
-    localStorage.setItem('anyway.voices', JSON.stringify(chosen))
+    localStorage.setItem('equalchat.voices', JSON.stringify(chosen))
   } catch {
     /* storage full */
   }
@@ -264,7 +264,7 @@ function sayBuiltIn({ text, lang }: Line): Promise<void> {
 async function pump() {
   if (busy) return
   busy = true
-  // Stop the "Hey Chat" listener while AnyWay talks, so it doesn't hear its own voice
+  // Stop the "Hey Chat" listener while Equal Chat talks, so it doesn't hear its own voice
   // (the chat greeting itself says "Hey Chat"). It starts fresh as soon as we're quiet.
   if (wakeLive) stopWakeRec()
   const myGen = generation
@@ -316,12 +316,12 @@ export function stopSpeaking() {
   if (wakeOn && !wakePaused) scheduleWake(300)
 }
 
-/** True while AnyWay is talking, so the wake word ignores its own voice. */
+/** True while Equal Chat is talking, so the wake word ignores its own voice. */
 export const isSpeaking = () => busy || !!playing || (canSpeak && window.speechSynthesis.speaking)
 
 /* ---------- Screen-reader mode ---------- */
-// A blind person using TalkBack or VoiceOver heard everything twice: once from the screen reader, once from AnyWay.
-// In screen-reader mode AnyWay's announcements go to the screen reader instead (a live region), in its own voice.
+// A blind person using TalkBack or VoiceOver heard everything twice: once from the screen reader, once from Equal Chat.
+// In screen-reader mode Equal Chat's announcements go to the screen reader instead (a live region), in its own voice.
 // Speaking FOR someone (a non-speaking person's words, Face to face) still uses speak(), since others need to hear it.
 let srMode = false
 export function setScreenReaderMode(on: boolean) {
@@ -338,7 +338,7 @@ function liveRegion() {
   document.body.appendChild(live)
   return live
 }
-/** Tells a blind person something: said by AnyWay, or handed to their screen reader so it isn't said twice. */
+/** Tells a blind person something: said by Equal Chat, or handed to their screen reader so it isn't said twice. */
 export function announce(text: string, interrupt = false) {
   if (!srMode) return speak(text, interrupt)
   if (!text.trim()) return
@@ -383,7 +383,7 @@ export function listen(onText: (sofar: string) => void, onDone: (finalText: stri
     if (e.error === 'aborted' || e.error === 'no-speech') return
     cancelled = true
     beep('error')
-    onError(e.error === 'not-allowed' ? 'Allow the microphone for this site to talk to AnyWay.' : `Couldn't hear you (${e.error}). Try again.`)
+    onError(e.error === 'not-allowed' ? 'Allow the microphone for this site to talk to Equal Chat.' : `Couldn't hear you (${e.error}). Try again.`)
   }
   rec.onend = () => {
     if (cancelled) return
@@ -420,7 +420,7 @@ export function listenOnce(onText: (sofar: string) => void, onDone: (finalText: 
     if (e.error === 'aborted' || e.error === 'no-speech') return
     cancelled = true
     beep('error')
-    onError(e.error === 'not-allowed' ? 'Allow the microphone for this site to talk to AnyWay.' : `Couldn't hear you (${e.error}). Try again.`)
+    onError(e.error === 'not-allowed' ? 'Allow the microphone for this site to talk to Equal Chat.' : `Couldn't hear you (${e.error}). Try again.`)
   }
   rec.onend = () => {
     resumeWake()
@@ -729,7 +729,7 @@ export function setWakeWord(on: boolean, onCommand?: (text: string) => void, onS
   }
 }
 
-/** Resolves once AnyWay has finished talking. */
+/** Resolves once Equal Chat has finished talking. */
 export function whenQuiet(): Promise<void> {
   return new Promise((done) => {
     const check = () => (isSpeaking() ? setTimeout(check, 150) : done())
@@ -828,7 +828,7 @@ export function listenForCaptions(onLine: (text: string) => void, onPartial: (te
         const t = e.results[i][0].transcript.trim()
         if (!t) continue
         if (e.results[i].isFinal) {
-          // "Hey Chat, hang up" during a call is a command for AnyWay, not words for the other person.
+          // "Hey Chat, hang up" during a call is a command for Equal Chat, not words for the other person.
           const w = t.match(WAKE)
           if (w && wakeOn && onWakeCommand) { const cmd = t.slice((w.index ?? 0) + w[0].length).trim(); if (cmd) { beep('stop'); onWakeCommand(cmd) } }
           else onLine(t)

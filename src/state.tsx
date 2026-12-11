@@ -92,7 +92,7 @@ export const toContact = (u: User): Contact => {
 const known = new Map<string, Contact>()
 export const contactById = (id?: string): Contact => known.get(id ?? '') ?? toContact({ id: id ?? '', name: id ?? 'Unknown', mode: 'standard' })
 
-const SESSION_KEY = 'anyway.session'
+const SESSION_KEY = 'equalchat.session'
 
 /** Each tab keeps its own login (sessionStorage), falling back to the last login on this device (localStorage). */
 export function readSession(): string | null {
@@ -164,11 +164,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     expire.current = () => {
       try {
-        sessionStorage.setItem('anyway.expired', '1')
+        sessionStorage.setItem('equalchat.expired', '1')
       } catch {
         /* storage unavailable */
       }
-      if (user?.mode === 'blind') announce('You were signed out of AnyWay. Please log in again.', true)
+      if (user?.mode === 'blind') announce('You were signed out of Equal Chat. Please log in again.', true)
       void disconnect().catch(() => {})
       writeSession(null)
       setSession(null)
@@ -213,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     // Show the last known chats straight away, then refresh everything in one call.
-    const CK = `anyway.boot.${session.slice(0, 12)}`
+    const CK = `equalchat.boot.${session.slice(0, 12)}`
     type Boot = { user: User; blocked: string[]; contacts: User[]; groups: Group[]; token?: string | null; prefs?: Prefs | null }
     const apply = (b: Boot) => {
       setBlockedList(b.blocked ?? [])
@@ -421,7 +421,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         // The username changed, so start fresh: a new chat connection under the new name.
         try {
-          if (session) localStorage.removeItem(`anyway.boot.${session.slice(0, 12)}`)
+          if (session) localStorage.removeItem(`equalchat.boot.${session.slice(0, 12)}`)
         } catch {
           /* storage unavailable */
         }

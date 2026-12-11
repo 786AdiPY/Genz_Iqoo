@@ -9,7 +9,7 @@ const WAYS: Mode[] = ['deaf', 'blind', 'speech', 'standard']
 const WHAT: Record<Mode, string> = {
   deaf: 'Sign to your camera. Replies come as text and signs.',
   blind: 'Talk to send and hear every reply. Say “Hey Chat”.',
-  speech: 'Tap picture phrases and AnyWay says them out loud.',
+  speech: 'Tap picture phrases and Equal Chat says them out loud.',
   standard: 'Type or talk, and see how each friend gets it.',
 }
 const asMode = (v: string | null): Mode | null => (WAYS.includes(v as Mode) ? (v as Mode) : null)
@@ -96,13 +96,13 @@ export default function Try() {
     <div className="screen welcome auth try-page">
       <div className="brand">
         <span className="brand-mark"><MessageCircle size={18} aria-hidden="true" /></span>
-        AnyWay Chat
+        Equal Chat
       </div>
       {pair ? (
         expired ? (
           <>
             <h1>This QR code has expired</h1>
-            <p className="lede">Codes last 30 minutes. Ask for a new one, or try AnyWay on your own below.</p>
+            <p className="lede">Codes last 30 minutes. Ask for a new one, or try Equal Chat on your own below.</p>
           </>
         ) : (
           <>
@@ -116,7 +116,7 @@ export default function Try() {
         )
       ) : (
         <>
-          <h1>Try AnyWay in one tap</h1>
+          <h1>Try Equal Chat in one tap</h1>
           <p className="lede">
             No sign-up. You get a guest account with three demo friends who answer by themselves: <strong>Priya</strong> is deaf and signs, <strong>Arjun</strong> is blind and talks, <strong>Meera</strong> can’t speak and taps.
           </p>
@@ -128,7 +128,7 @@ export default function Try() {
           {busy === 'join' ? 'Joining…' : `Join as ${user.name}`}
         </button>
       ) : (
-        <div className="mode-list" role="group" aria-label="Try AnyWay as">
+        <div className="mode-list" role="group" aria-label="Try Equal Chat as">
           {(expired ? WAYS : order).map((m, i) => (
             <button key={m} type="button" className="mode-opt" disabled={!!busy} aria-busy={busy === m} onClick={() => void start(m)}>
               <span className={`mode-ico ${ICON_BG[m]}`}><ModeIcon mode={m} /></span>
