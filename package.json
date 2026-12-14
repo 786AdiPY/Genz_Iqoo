@@ -26,6 +26,7 @@
     "kokoro-js": "1.2.1",
     "lucide-react": "^1.73.0",
     "onnxruntime-web": "^1.22.0-dev.20250409-89f8206ba4",
+    "pg": "^8.23.1",
     "qrcode-generator": "2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@capacitor/cli": "^7.6.11",
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/web-push": "^3.6.4",
